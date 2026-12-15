@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Story editor</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><style>circle{fill:%23111}@media(prefers-color-scheme:dark){circle{fill:%23fff}}</style><circle cx='32' cy='32' r='30'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d7141a;--ink:#111;--mute:#6b6b6b;--line:#c9c9c9;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:#fff;color:var(--ink);font:400 14px/1.3 Roboto,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer;background:#fff;border:1px solid var(--ink);padding:7px 12px;font-weight:500;white-space:nowrap}
+button:hover{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.35;pointer-events:none}
+input,textarea{border:1px solid var(--line);background:#fff;padding:6px 8px;min-width:0}
+input:hover,textarea:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--red);outline-offset:-1px}
+::placeholder{color:#8a8a8a;opacity:1}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{display:none}
+
+header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:4px solid #000;background:#fff;z-index:2}
+header .grp{display:flex;align-items:center;gap:8px}
+header label{display:flex;align-items:center;gap:6px;color:var(--mute);white-space:nowrap}
+header label input{color:var(--ink)}
+header input[type=number]{width:58px;text-align:right}
+header .end{margin-left:auto}
+#save{background:var(--red);border-color:var(--red);color:#fff}
+#save:hover{background:#000;border-color:#000}
+
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;touch-action:none;background:#fff radial-gradient(#dcdcdc 1px,transparent 1.2px) 0 0/24px 24px}
+#stage.pan{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#wires{z-index:-2;position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#wires path{fill:none;stroke:#000;stroke-width:2}
+#wires path.link{stroke:var(--red)}
+#wires path.bridge,#drag path.bridge{stroke-width:6;stroke-linecap:round;stroke-dasharray:0 12}
+#wires circle{fill:#fff;stroke:#000;stroke-width:3}
+#wires path.tip{fill:#000;stroke:none}
+#wires path.tip.link{fill:var(--red)}
+#drag{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:3}
+#drag path{fill:none;stroke:var(--red);stroke-width:3}
+#drag path.bridge{stroke:#000}
+/* the + on each noodle: above the line, below the cards */
+#plus{position:absolute;left:0;top:0;z-index:-1}
+#plus button{--r:var(--red);position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;padding:0;border:0;border-radius:50%;
+  background:linear-gradient(var(--r),var(--r)) center/16px 3px no-repeat,linear-gradient(var(--r),var(--r)) center/3px 16px no-repeat,#fff}
+#plus button::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+#plus button:hover,#plus button:focus-visible{--r:#fff;background-color:var(--red)}
+#plus button:focus-visible{outline-offset:2px}
+body.dragging,body.dragging *{cursor:crosshair!important}
+
+.card{position:absolute;width:310px;background:#fff;border:2px solid #000;padding:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;cursor:default;user-select:none;-webkit-user-select:none}
+.card.hl{outline:5px solid var(--red)}
+.top,.mid,.acts,.ch{display:flex;align-items:center;gap:8px}
+.num{font-weight:900;color:var(--red);font-size:16px;min-width:20px}
+.top input,.ch input,.mid textarea{width:0}
+.top input{flex:1;font-weight:700;font-size:16px}
+.x{border:0;padding:0;width:24px;height:30px;font-size:20px;line-height:1;font-weight:400;color:var(--mute);flex:none;background:none}
+.mid{align-items:stretch}
+.mid textarea{flex:1;resize:none;height:84px;line-height:1.3}
+.intro .num{font-size:13px}
+.intro .ch input{text-align:center;font-weight:700}
+.time{width:58px;display:flex;flex-direction:column;color:var(--mute);font-size:12px}
+.secs{flex:1;display:flex;flex-direction:column;gap:2px}
+.secs input{width:100%;flex:1;text-align:center;font-size:18px;font-weight:700;color:var(--ink);padding:2px}
+.untimed .secs{opacity:.4}
+.pause{display:flex;align-items:center;gap:5px;padding-top:6px;cursor:pointer;line-height:16px}
+.pause input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0;padding:0;border:2px solid var(--ink);border-radius:50%;cursor:pointer}
+.pause input:checked{background:var(--red);box-shadow:inset 0 0 0 2px #fff}
+.pause:has(input:checked){color:var(--red);font-weight:700}
+.here{padding:6px}
+.size{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12px}
+.size input{flex:1;width:0;height:22px;margin:0;padding:0;border:0;background:none;accent-color:var(--red);cursor:pointer}
+.size button{width:52px;border:0;padding:3px 0;text-align:right;font-size:12px;color:var(--mute);background:none}
+.size button:hover{color:var(--red)}
+.size.set button{color:var(--ink);font-weight:700}
+#stage *{touch-action:none}                /* text boxes would otherwise grab the swipe for themselves */
+[data-drag]{-webkit-touch-callout:none}
+.span{display:flex}
+.span.on>:first-child{background:#000;border-color:#000;color:#fff}
+.span.on>:first-child:hover{background:var(--red);border-color:var(--red)}
+.add{font-size:20px;line-height:1;width:44px;padding:5px 0 7px;font-weight:700}
+.fate{margin-left:auto;display:flex}
+.fate button{padding:7px 10px;font-weight:700;color:var(--mute);border-color:var(--line)}
+.fate button:hover{color:#fff;border-color:var(--red)}
+.fate .dead[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.fate .win[aria-pressed=true]{background:#000;border-color:#000;color:#fff}
+.ch{position:relative;margin-right:-10px;padding-right:10px}
+.ch .l{width:14px;color:var(--mute);font-weight:700;text-align:center;flex:none}
+.ch input{flex:1;font-weight:500}
+.ch.link input{border-color:var(--red)}
+.to{padding:6px 8px;border-color:var(--red);color:var(--red);font-weight:700}
+.port,.dot{position:absolute;right:-27px;top:-4px;bottom:-4px;width:36px;border:0;padding:0;background:none}
+.port:hover{background:none}
+.port::after,.dot::after{content:"";position:absolute;left:3px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#000}
+.ch.link .port::after{background:var(--red)}
+.port:hover::after,.port:focus-visible::after{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--red)}
+.port:focus-visible{outline:0}
+
+#foot{position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:end;gap:12px;pointer-events:none}
+#msg{background:#fff;padding:4px 8px;margin-left:-8px;color:var(--mute)}
+#msg.warn{color:var(--red);font-weight:500}
+#msg button{pointer-events:auto;margin-left:10px;padding:5px 10px}
+#zoom{margin-left:auto;display:flex;pointer-events:auto}
+#zoom button+button{border-left:0}
+
+#pop{position:fixed;z-index:10;width:300px;max-height:min(380px,70vh);display:flex;flex-direction:column;background:#fff;border:2px solid #000}
+#pop input{border:0;border-bottom:1px solid var(--line);padding:10px}
+#pop input:focus-visible{outline:0;border-bottom-color:var(--red)}
+#ask{position:fixed;z-index:10;width:236px;background:#fff;border:2px solid #000;padding:12px;display:grid;gap:8px}
+#ask p{margin:0 0 2px;font-weight:700;font-size:16px}
+#ask button{padding:9px 12px}
+#askall{background:var(--red);border-color:var(--red);color:#fff}
+#askall:hover{background:#000;border-color:#000}
+#list{overflow:auto;margin:0;padding:0;list-style:none}
+#list li{display:flex;gap:8px;padding:8px 10px;cursor:pointer;align-items:baseline}
+#list li b{color:var(--red);font-weight:900;min-width:30px;flex:none}
+#list li span{font-weight:500;white-space:nowrap}
+#list li i{font-style:normal;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#list li[aria-selected=true]{background:var(--red);color:#fff}
+#list li[aria-selected=true] *{color:#fff}
+#list .none{color:var(--mute);cursor:default}
+
+#playing{position:fixed;inset:0;z-index:20;background:#fff}
+#playing iframe{display:block;width:100%;height:100%;border:0}
+#corner{position:absolute;right:16px;bottom:4px;display:flex;gap:8px}
+#corner button{padding:4px 10px;font-size:13px}
+#tweak[aria-expanded=true]{background:#000;border-color:#000;color:#fff}
+/* sits beside the story text and above the choices, so you can see what you're changing */
+#edit{position:absolute;right:16px;top:calc(5% + 16px);width:clamp(260px,calc(25vw - 28px),420px);max-height:58%;overflow:auto;background:#fff;border:2px solid #000;padding:12px;display:grid;gap:8px}
+#edit .num{font-size:14px}
+#edit label{display:flex;align-items:center;gap:8px}
+#edit label span{width:14px;color:var(--mute);font-weight:700;text-align:center;flex:none}
+#edit input:not([type=range]),#edit textarea{flex:1;width:100%}
+#edit textarea{height:84px;resize:vertical}
+#edit .first{font-weight:700}
+@media(max-width:899px),(orientation:portrait){#edit{top:auto;bottom:42px;left:16px;width:auto;max-height:52%}#edit.up{top:16px;bottom:auto}}       /* endings have their line at the bottom */
+
+@media(max-width:600px){
+  header{gap:8px;padding:8px 10px}
+  header .grp{gap:6px 10px;flex-wrap:wrap}
+  header .end{margin-left:0;flex:1 1 100%}
+  header .end button{flex:1;padding:9px 4px}
+  header input[type=number]{width:52px}
+  #foot{left:10px;right:10px;bottom:10px}
+  #zoom button{padding:11px 15px}
+}
+/* 16px stops iPhones zooming the page when a field is tapped */
+@media(pointer:coarse){input,textarea,.top input{font-size:16px}#list li{padding:12px 10px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="grp">
+    <label title="Size of all story text. 100 is normal; each card's slider works from this">Master font size <input id="fontSize" type="number" min="10" max="500" step="5">%</label>
+    <label title="Taken off every timer each time the player reincarnates">Lost per death <input id="speedUp" type="number" min="0" step="0.01">s</label>
+    <label title="No timer ever gets shorter than this">Fastest timer <input id="minTime" type="number" min="0.1" step="0.1">s</label>
+  </div>
+  <div class="grp end">
+    <button id="undo" title="Ctrl+Z">↶ Undo</button>
+    <button id="new">New</button>
+    <button id="open">Open</button>
+    <button id="play">Play</button>
+    <button id="save" title="Ctrl+S">Save JSON</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="world"><svg id="wires" aria-hidden="true"></svg><svg id="drag" aria-hidden="true"></svg><div id="plus"></div></div>
+  <div id="foot">
+    <div id="msg" role="status"></div>
+    <div id="zoom"><button id="zout" aria-label="Zoom out">−</button><button id="fit" title="F">Fit</button><button id="zin" aria-label="Zoom in">+</button></div>
+  </div>
+</main>
+
+<div id="pop" hidden>
+  <input id="find" placeholder="Connect to…" aria-label="Find a card" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="list">
+  <ul id="list" role="listbox" aria-label="Cards"></ul>
+</div>
+<div id="ask" role="alertdialog" aria-labelledby="askq" hidden>
+  <p id="askq">Remove all downstream cards?</p>
+  <button id="askall"></button><button id="askone">Just this card</button><button id="askno">Cancel</button>
+</div>
+<div id="playing" role="dialog" aria-label="Playing your story" hidden><form id="edit" aria-label="Edit this card" hidden></form>
+<div id="corner"><button id="tweak" title="E" aria-expanded="false" aria-controls="edit">Edit</button><button id="stop" title="Esc">Back to editor</button></div></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+
+<!-- A copy of the player (index.html), so Play works without any other file -->
+<script type="application/json" id="player">"\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n\u003ctitle>Interactive fiction\u003c/title>\n\u003clink rel=\"icon\" href=\"data:image/svg+xml,\u003csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>\u003cstyle>circle{fill:%23111}@media(prefers-color-scheme:dark){circle{fill:%23fff}}\u003c/style>\u003ccircle cx='32' cy='32' r='30'/>\u003c/svg>\">\n\u003clink rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n\u003clink rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n\u003clink href=\"https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,700;1,900&display=swap\" rel=\"stylesheet\">\n\u003cstyle>\n:root{--red:#d7141a;--ink:#111;--mute:#6b6b6b;--bar:5vh;--gap:12px;color-scheme:light}\n@supports(height:1dvh){:root{--bar:5dvh}}\n*{box-sizing:border-box}\n[hidden]{display:none!important}\nhtml,body{margin:0;height:100%}\nbody{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:#fff;color:var(--ink);font-family:Roboto,Arial,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}\nbutton{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}\n:focus-visible{outline:4px solid var(--red);outline-offset:3px}\n\n/* ---- timer bar: the white name sits on it and goes as it drains ---- */\n#bar{position:relative;flex:none;height:var(--bar);overflow:hidden}\n#fill{position:absolute;inset:0;background:#000;transform-origin:0 50%;will-change:transform}\n#bar .name{position:absolute;inset:0;margin:0;padding:0 16px;color:#fff;font-weight:900;font-size:calc(var(--bar)*.92);line-height:calc(var(--bar)*.9);white-space:nowrap}\n\n/* ---- question ---- */\n.game{flex:1;min-height:0;display:flex;flex-direction:column}\n.ghost{pointer-events:none}\n.game.ghost{position:fixed;margin:0}\n.stage{flex:1;min-height:0;margin:20px 16px;display:flex;align-items:center}\n.line{margin:0;font-weight:900;line-height:1.04;letter-spacing:-.02em;white-space:pre-line;text-wrap:balance}\n.choices{flex:none;display:grid;gap:var(--gap);padding:0 16px;max-height:64%;overflow:auto}\n.choice{position:relative;min-width:0;background:#fff;border:4px solid var(--ink);border-radius:0;padding:8px 14px;font-weight:700;line-height:1.1;overflow:hidden}\n.snap{overflow-wrap:anywhere}\n.choice:active,.choice.hit{background:var(--red);border-color:var(--red);color:#fff}\nkbd{display:none}\n@media(hover:hover){\n  .choice:hover{background:var(--red);border-color:var(--red);color:#fff}\n  kbd{display:block;position:absolute;left:10px;top:8px;font:700 15px/1 Roboto,Arial,sans-serif;color:var(--red)}\n  .choice:hover kbd,.choice:active kbd,.choice.hit kbd{color:#fff}\n}\n\n/* Story text: a column in the centre of the screen, text left-aligned inside it. Both sizes are a share of the\n   screen's width, so it breaks and looks the same on every screen. --size is the editor's font size (1 = normal);\n   bigger text gets a wider column, up to the whole screen. */\n:root{--col:50vw;--txt:6.9vw}\n@media(max-width:899px),(orientation:portrait){:root{--col:80vw;--txt:11vw}}\n.stage{justify-content:center}\n.line,#why{width:min(100%,calc(var(--col)*max(1,var(--size,1))));text-align:left}\n.line{font-size:max(10px,calc(var(--txt)*var(--size,1)))}\n/* _italic_  **bold**  ~~struck~~ : story text is already Roboto's heaviest weight, so there bold is red */\nb{font-weight:900}\n.line b{color:var(--red)}\ns{text-decoration-thickness:.09em}\n\n/* ---- DEAD / ALIVE ---- */\n#end{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 16px 0}\n#word{flex:1;min-height:0;margin:0;display:flex;flex-direction:column;gap:2.5vh}\n#word svg{display:block;flex:1;min-height:0;width:100%}\n#word text{font-family:Roboto,Arial,sans-serif;font-weight:900;font-size:200px;fill:currentColor}\n#why{margin:2.5vh auto 0;font-weight:700;font-size:max(10px,calc(clamp(20px,3.6vh,40px)*var(--size,1)));line-height:1.15;white-space:pre-line}\n#why:empty{display:none}\n#again{display:flex;flex-wrap:wrap;gap:var(--gap);margin-top:2.5vh;opacity:0;pointer-events:none;transition:opacity .15s}\n#again.on{opacity:1;pointer-events:auto}\n#again button{position:relative;flex:1 1 260px;min-height:max(64px,12vh);border:0;border-radius:0;padding:8px 16px;font-weight:900;font-size:clamp(22px,4.4vh,44px);line-height:1.1}\nbody.dead{background:var(--red);color:#fff}\nbody.dead #again button{background:#fff;color:var(--red)}\nbody.dead #again button.slow{background:none;color:#fff;box-shadow:inset 0 0 0 4px #fff}\nbody.win #again button{background:var(--ink);color:#fff}\nbody.dead :focus-visible{outline-color:#fff}\n\n/* ---- dev settings ---- */\n#dev{position:relative;flex:none;padding:0 16px;font-size:13px}\n#dev summary{display:inline-block;padding:9px 0 10px;cursor:pointer;color:var(--mute);list-style:none}\n#dev summary::-webkit-details-marker{display:none}\n#dev summary::after{content:\" ▴\"}\n#dev[open] summary::after{content:\" ▾\"}\nbody.dead #dev summary{color:#fff}\n#panel{position:absolute;left:16px;bottom:100%;width:min(340px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:14px;display:grid;gap:10px;z-index:5}\n@media(min-width:900px) and (orientation:landscape){#dev.aside #panel{left:auto;right:16px}}      /* Play here: keep the story text in view */\n#panel label{display:flex;justify-content:space-between;align-items:center;gap:12px}\n#panel input[type=number]{width:88px;font:500 16px Roboto,Arial,sans-serif;padding:5px 6px;border:1px solid #999;border-radius:0}\n#panel p{margin:0;color:var(--mute);line-height:1.4}\n#panel p b{color:var(--ink)}\n#panel .row{display:flex;gap:8px;flex-wrap:wrap}\n#panel button,#panel .file{font-weight:500;background:#fff;border:1px solid var(--ink);padding:7px 10px;cursor:pointer}\n#panel button:hover,#panel .file:hover{background:var(--red);border-color:var(--red);color:#fff}\n#panel .file{display:inline-block}\n#panel .file input{position:absolute;opacity:0;width:1px;height:1px}\n#panel .file:focus-within{outline:3px solid var(--red)}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\n\u003cdiv id=\"bar\">\u003cdiv id=\"fill\">\u003c/div>\u003ch1 id=\"name\" class=\"name\">\u003c/h1>\u003c/div>\n\n\u003cmain id=\"game\" class=\"game\">\n  \u003cdiv id=\"stage\" class=\"stage\">\u003cp id=\"line\" class=\"line\" aria-live=\"assertive\">\u003c/p>\u003c/div>\n  \u003cdiv id=\"choices\" class=\"choices\">\u003c/div>\n\u003c/main>\n\n\u003cmain id=\"end\" hidden>\n  \u003ch1 id=\"word\">\u003c/h1>\n  \u003cp id=\"why\">\u003c/p>\n  \u003cdiv id=\"again\">\u003c/div>\n\u003c/main>\n\n\u003cdetails id=\"dev\">\n  \u003csummary>dev settings\u003c/summary>\n  \u003cdiv id=\"panel\">\n    \u003clabel>Seconds lost per reincarnation \u003cinput id=\"d-step\" type=\"number\" min=\"0\" max=\"5\" step=\"0.01\" inputmode=\"decimal\">\u003c/label>\n    \u003clabel>Fastest a timer can get (s) \u003cinput id=\"d-min\" type=\"number\" min=\"0.1\" max=\"10\" step=\"0.1\" inputmode=\"decimal\">\u003c/label>\n    \u003clabel>Reincarnations left \u003cinput id=\"d-left\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\">\u003c/label>\n    \u003cp id=\"d-read\">\u003c/p>\n    \u003cdiv class=\"row\">\n      \u003cbutton type=\"button\" id=\"d-reset\">Reset all\u003c/button>\n      \u003clabel class=\"file\">Load play-file\u003cinput id=\"d-file\" type=\"file\" accept=\".json,application/json\">\u003c/label>\n    \u003c/div>\n    \u003cp>The timer pauses while this is open. Close it to carry on. Changes stay in this browser. To set them for everyone, put the numbers in the editor and save.\u003c/p>\n  \u003c/div>\n\u003c/details>\n\n\u003cscript>\nconst SHOW_DEV = true;          // set to false to hide \"dev settings\" from visitors\nconst STORY_FILE = 'story.json';\nconst FADE = 150;                // ms, one question fading into the next\n\nconst $ = id => document.getElementById(id);\nconst previewing = !!window.STORY;      // set when the editor's Play button runs this page with a story already in it\n\n/* ---------- storage (namespaced: all lookbothways.github.io sites share one localStorage) ---------- */\nconst PREFIX = 'rapidfiction:' + (previewing ? 'preview:' : location.pathname.replace(/[^/]*$/, ''));\nconst mem = {};\nconst store = {\n  get(k, d) { try { const v = localStorage.getItem(PREFIX + k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },\n  set(k, v) { mem[k] = v; try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch {} },\n  del(k) { delete mem[k]; try { localStorage.removeItem(PREFIX + k); } catch {} }\n};\n\n/* ---------- state ---------- */\nlet story, cards, source = '';\nlet cur = null;                 // card on screen, or null\nlet screen = 'start';           // start | play | dead | win\nlet max = 100, left = 100, step = 0.04, floor = 0.5;\nlet ignoreUntil = 0;            // stops a stray double-tap answering the next question\n\nconst clamp = (n, a, b) => Math.min(b, Math.max(a, n));\nconst num = (v, d) => { const n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v); return Number.isFinite(n) ? n : d; };\n\nfunction useStory(data, from) {\n  if (!data || !Array.isArray(data.cards) || !data.cards.length) throw Error('This play-file has no cards in it.');\n  const map = new Map(data.cards.map(c => [String(c.id), c]));\n  for (const c of data.cards) for (const ch of c.choices || [])\n    if (!map.has(String(ch.to))) throw Error(`Card ${c.id} has a choice going to ${ch.to}, which doesn't exist.`);\n  for (const c of data.cards) if (c.bridge != null && !map.has(String(c.bridge))) throw Error(`Card ${c.id} has a bridge to ${c.bridge}, which doesn't exist.`);\n  const start = String(data.start ?? data.cards[0].id);\n  if (!map.has(start)) throw Error(`The start card, ${start}, doesn't exist.`);\n  story = { ...data, start }; cards = map; source = from;\n  document.title = rich(data.title || 'Untitled').textContent;\n  readSettings();\n}\nfunction readSettings() {\n  max = Math.max(1, Math.round(num(story.reincarnations, 100)));\n  step = Math.max(0, num(store.get('step', null) ?? story.speedUp, 0.04));\n  floor = Math.max(0.1, num(store.get('min', null) ?? story.minTime, 0.5));\n  left = clamp(Math.round(num(store.get('left', max), max)), 0, max);\n}\n/* Fresh-start time, minus 1/25s (by default) for every reincarnation used */\nfunction timeFor(card) {\n  const fresh = Math.max(0.1, num(card.time, 5));\n  return Math.min(fresh, Math.max(floor, fresh - (max - left) * step));\n}\n\n/* Text size: the story's master size (%) times the card's slider, -50 to 50, which is 80% smaller to 80% bigger */\nconst sizeOf = slider => clamp(num(story.fontSize, 100), 10, 500) / 100 * (1 + clamp(num(slider, 0), -50, 50) * .016);\n\n/* ---------- timers ----------\n   Normally one: the card on screen. A card with a bridge starts a timer that keeps running from card to\n   card until the player reaches the far side; cards in between don't use their own times. If bridges\n   overlap they all run, and the bar shows whichever will kill you first.\n   On a card with pause set nothing runs: the bar stays where it is, bridges included. */\nlet frozen = false, fallen = [];         // stopped by the editor's Edit button; the timers that ran out last\nlet timers = [];                // {from, to (null = this card only), total, left} in ms\nconst clock = { at: 0, raf: 0, on: false };\nconst drawBar = f => { $('fill').style.transform = `scaleX(${Math.min(1, Math.max(0, f))})`; };\nconst urgent = () => timers.reduce((a, b) => b.left \u003c a.left ? b : a);\nconst level = () => timers.length ? urgent().left / urgent().total : 1;\nfunction enter(id) {\n  const c = cards.get(id), bridge = c.bridge != null && String(c.bridge) !== id ? String(c.bridge) : null;\n  timers = timers.filter(t => t.to && t.to !== id);\n  const starts = bridge && !timers.some(t => t.from === id);     // looping back to the start doesn't refill it\n  if (starts || !(timers.length || c.pause)) { const total = timeFor(c) * 1000; timers.push({ from: id, to: bridge, total, left: total + FADE }); }\n}\nfunction settle() { const now = performance.now(); for (const t of timers) t.left -= now - clock.at; clock.at = now; }\nfunction resume() {\n  if (clock.on || screen !== 'play' || cur.pause || frozen || $('dev').open || document.hidden) return;\n  clock.on = true; clock.at = performance.now(); tick();\n}\nfunction stopTimer() { if (!clock.on) return; settle(); clock.on = false; cancelAnimationFrame(clock.raf); }\nfunction tick() {\n  settle();\n  const t = urgent();\n  if (t.left \u003c= 0) { fallen = timers; return end('dead', ''); }\n  drawBar(t.left / t.total); clock.raf = requestAnimationFrame(tick);\n}\n\n/* ---------- formatting ----------\n   _italic_ or *italic*, **bold** or __bold__, ~~struck~~. A backslash keeps the next mark as typed.\n   Builds nodes, never HTML, so nothing in a story can inject markup. */\nconst MARKS = [['**', 'b'], ['__', 'b'], ['~~', 's'], ['_', 'i'], ['*', 'i']];\nconst isWord = c => !!c && /[\\p{L}\\p{N}]/u.test(c);\nfunction closing(t, m, from) {               // where this mark ends, or -1\n  if (!t[from] || /\\s/.test(t[from])) return -1;\n  if (m[0] === '_' && isWord(t[from - m.length - 1])) return -1;          // snake_case stays as it is\n  for (let e = t.indexOf(m, from + 1); e > 0; e = t.indexOf(m, e + 1)) {\n    if (m.length === 1 && t[e + 1] === m) { e++; continue; }               // a double mark inside a single one\n    while (m.length === 2 && t[e + 2] === m[0]) e++;\n    if (/\\s/.test(t[e - 1]) || t[e - 1] === '\\\\' || (m[0] === '_' && isWord(t[e + m.length]))) continue;\n    return e;\n  }\n  return -1;\n}\nfunction rich(t) {\n  const out = document.createDocumentFragment(); let plain = '', i = 0; t = String(t);\n  const flush = () => { if (plain) out.append(plain); plain = ''; };\n  while (i \u003c t.length) {\n    if (t[i] === '\\\\' && t[i + 1] && '\\\\_*~'.includes(t[i + 1])) { plain += t[i + 1]; i += 2; continue; }\n    const mark = MARKS.find(([m]) => t.startsWith(m, i));\n    if (!mark) { plain += t[i++]; continue; }\n    let run = 1; while (t[i + run] === t[i]) run++;\n    const [m, tag] = mark, e = run > 3 ? -1 : closing(t, m, i + m.length);  // ____ is a blank to fill in\n    if (e \u003c 0) { plain += t.substr(i, run); i += run; continue; }\n    flush(); const n = document.createElement(tag); n.append(rich(t.slice(i + m.length, e))); out.append(n); i = e + m.length;\n  }\n  flush(); return out;\n}\n\n/* ---------- screens ---------- */\nfunction setScreen(s) {\n  screen = s;\n  document.body.className = s;\n  const ended = s === 'dead' || s === 'win';\n  $('end').hidden = !ended; $('game').hidden = $('bar').hidden = ended;\n}\nfunction ghosts() {              // a copy of the outgoing question, to fade out over the new one\n  document.querySelectorAll('.ghost').forEach(g => g.remove());\n  if ($('game').hidden || !$('line').textContent) return [];\n  return ['name', 'game'].map(id => {\n    const el = $(id), g = el.cloneNode(true), r = el.getBoundingClientRect();\n    g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); g.querySelectorAll('[aria-live]').forEach(n => n.removeAttribute('aria-live'));\n    g.classList.add('ghost'); g.inert = true; g.setAttribute('aria-hidden', 'true');\n    if (id === 'game') Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });\n    return [el, g];\n  });\n}\nfunction keyHint(key) { const k = document.createElement('kbd'); k.textContent = key; k.setAttribute('aria-hidden', 'true'); return k; }\nfunction paint(name, text, options, size = 1) {\n  $('line').style.setProperty('--size', size);\n  $('name').replaceChildren(rich(name)); $('line').replaceChildren(rich(text));\n  $('choices').replaceChildren(...options.map((o, i) => {\n    const b = document.createElement('button');\n    b.type = 'button'; b.className = 'choice'; b.onclick = () => o.go(b);\n    if (options.length > 1 && i \u003c 9) b.append(keyHint(i + 1));\n    const s = document.createElement('span'); s.append(rich(o.label)); b.append(s);\n    return b;\n  }));\n  fitAll();\n}\nfunction ask(...content) {\n  const old = ghosts();\n  paint(...content);\n  for (const [el, g] of old) { el.after(g); g.animate([{ opacity: 1 }, { opacity: 0 }], FADE).onfinish = () => g.remove(); }\n  for (const id of ['name', 'game']) $(id).animate([{ opacity: 0 }, { opacity: 1 }], FADE);\n}\nfunction showStart() {\n  stopTimer(); timers = []; cur = null; setScreen('start'); drawBar(1);\n  ask(...opening());\n  readout(); window.PREVIEW?.onchange?.();\n}\nconst opening = () => [story.title || 'Untitled', story.opening || 'Choose before the bar runs out.', [{ label: story.startButton || 'Start', go: begin }], sizeOf(story.openingSize)];\nconst question = c => [c.name || '', c.text || '', c.choices.map(ch => ({ label: ch.label || cards.get(String(ch.to)).name || '…', go: b => choose(ch.to, b) })), sizeOf(c.size)];\nfunction begin() { stopTimer(); timers = []; show(story.start); }\n/* The editor's \"Play here\": straight to one card, dev settings open so nothing moves until they're closed.\n   Any bridge that always covers the card is already running, from full. */\nfunction playFrom({ id, bridges }) {\n  if (SHOW_DEV) { $('dev').open = true; $('dev').classList.add('aside'); }\n  stopTimer();\n  timers = bridges.map(b => { const c = cards.get(b), total = timeFor(c) * 1000; return { from: b, to: String(c.bridge), total, left: total + FADE }; });\n  show(id);\n}\nfunction show(id) {\n  const c = cards.get(id = String(id));\n  stopTimer(); cur = c;\n  if (!(c.choices || []).length) return end(c.ending === 'win' ? 'win' : 'dead', c.text || '', sizeOf(c.size));\n  setScreen('play');\n  ask(...question(c));\n  enter(id); drawBar(level());\n  ignoreUntil = performance.now() + FADE;\n  resume();\n  readout(); window.PREVIEW?.onchange?.();\n}\nfunction choose(to, button) {\n  if (screen !== 'play' || performance.now() \u003c ignoreUntil) return;\n  if (clock.on) { settle(); if (urgent().left \u003c= 0) return; }      // too late: the next tick kills you\n  button.classList.add('hit');\n  show(to);\n}\nfunction end(kind, text, size = 1) {\n  stopTimer(); timers = []; setScreen(kind);\n  document.querySelectorAll('.ghost').forEach(g => g.remove());\n  $('why').replaceChildren(rich(text)); $('why').style.setProperty('--size', size);\n  const btns = [];\n  if (kind === 'win') btns.push(['Play again', '', begin]);\n  else {\n    btns.push(['Reincarnate Me!', '', reincarnate]);\n    // From the last reincarnation onwards, offer the way back to normal speed.\n    if (left \u003c= 1) btns.push([`${max} deaths. Reset to normal speed`, 'slow', resetSpeed]);\n  }\n  const box = $('again');\n  box.classList.remove('on');\n  box.replaceChildren(...btns.map(([t, cls, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.onclick = fn; if (fn === reincarnate) b.prepend(keyHint('R')); return b; }));\n  drawWord();\n  // Short delay so frantic tapping doesn't skip straight past the screen.\n  clearTimeout(end.t);\n  end.t = setTimeout(() => { box.classList.add('on'); if (!$('dev').open && !frozen) box.firstChild.focus({ preventScroll: true, focusVisible: false }); }, 500);\n  readout(); window.PREVIEW?.onchange?.();\n}\nfunction ready() { return $('again').classList.contains('on'); }\nfunction reincarnate() { if (!ready()) return; left = Math.max(0, left - 1); store.set('left', left); begin(); }\nfunction resetSpeed() { if (!ready()) return; left = max; store.set('left', left); begin(); }\n\n/* ---------- type that fits ---------- */\nfunction largest(lo, hi, ok) { while (lo \u003c hi) { const m = Math.ceil((lo + hi) / 2); if (ok(m)) lo = m; else hi = m - 1; } return lo; }\nfunction fitAll() {\n  const vw = innerWidth, vh = innerHeight, wide = vw > vh;\n  // name: exactly the bar's height, unless it's too long for the screen\n  const name = $('name'), barH = $('bar').clientHeight;\n  name.style.fontSize = '';\n  if (name.scrollWidth > name.clientWidth) name.style.fontSize = largest(8, Math.ceil(barH), s => { name.style.fontSize = s + 'px'; return name.scrollWidth \u003c= name.clientWidth; }) + 'px';\n  // choices: big, in one row on wide screens, stacked on phones\n  const box = $('choices'), btns = [...box.children], n = btns.length;\n  const cols = wide ? (n \u003c= 4 ? n : Math.ceil(n / 2)) : (n \u003c= 4 ? 1 : 2);\n  const rows = Math.ceil(n / cols);\n  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;\n  const bh = clamp(wide ? vh * (rows > 1 ? .18 : .28) : Math.min(vh * .15, (vh * .5 - 12 * (rows - 1)) / rows), 56, 260);\n  box.style.gridAutoRows = bh + 'px';\n  btns.forEach((b, i) => b.style.gridColumn = i === n - 1 && n % cols && cols === 2 ? 'span 2' : '');\n  if (n) {\n    box.classList.remove('snap');\n    const s = largest(14, Math.round(Math.min(bh * .42, vh * .075)), px => { box.style.fontSize = px + 'px'; return btns.every(b => { const t = b.lastChild; return b.scrollWidth \u003c= b.clientWidth && t.offsetHeight \u003c= b.clientHeight - 12; }); });\n    box.style.fontSize = s + 'px';\n    if (btns.some(b => b.scrollWidth > b.clientWidth)) box.classList.add('snap');   // only if a word can't fit at any size\n  }\n  // the line: its size is set in the CSS, as a share of the screen. Only text too long for the space gets shrunk.\n  const line = $('line'), st = $('stage'), fits = () => line.scrollWidth \u003c= line.clientWidth && line.offsetHeight \u003c= st.clientHeight;\n  line.classList.remove('snap'); line.style.fontSize = '';\n  if (!fits()) line.style.fontSize = largest(6, Math.floor(parseFloat(getComputedStyle(line).fontSize)), px => { line.style.fontSize = px + 'px'; return fits(); }) + 'px';\n  if (line.scrollWidth > line.clientWidth) line.classList.add('snap');\n}\n/* DEAD, stretched to fill the space; split over two lines on tall screens */\nfunction drawWord() {\n  const why = $('why'), fits = () => why.offsetHeight \u003c= $('end').clientHeight * .4 && why.scrollWidth \u003c= why.clientWidth;\n  why.style.fontSize = '';                 // the line under it can be big, but never takes over the page\n  if (!fits()) why.style.fontSize = largest(6, Math.floor(parseFloat(getComputedStyle(why).fontSize)), px => { why.style.fontSize = px + 'px'; return fits(); }) + 'px';\n  const el = $('word'), word = screen === 'win' ? 'ALIVE' : 'DEAD';\n  const lines = el.clientHeight > el.clientWidth * .8 ? [word.slice(0, 2), word.slice(2)] : [word];\n  const ctx = document.createElement('canvas').getContext('2d');\n  ctx.font = '900 200px Roboto, Arial, sans-serif';\n  el.setAttribute('aria-label', word);\n  el.innerHTML = lines.map(t => {\n    const m = ctx.measureText(t), l = m.actualBoundingBoxLeft, a = m.actualBoundingBoxAscent;\n    return `\u003csvg aria-hidden=\"true\" preserveAspectRatio=\"none\" viewBox=\"${-l} ${-a} ${l + m.actualBoundingBoxRight} ${a + m.actualBoundingBoxDescent}\">\u003ctext x=\"0\" y=\"0\">${t}\u003c/text>\u003c/svg>`;\n  }).join('');\n}\nfunction refit() { if (screen === 'dead' || screen === 'win') drawWord(); else fitAll(); }\naddEventListener('resize', refit);\n\n/* ---------- dev settings ---------- */\nfunction readout() {\n  const a = document.activeElement;\n  if (a !== $('d-step')) $('d-step').value = +step.toFixed(4);\n  if (a !== $('d-min')) $('d-min').value = +floor.toFixed(3);\n  if (a !== $('d-left')) $('d-left').value = left;\n  $('d-left').max = max;\n  if (!story) return;\n  const t = timers.length ? urgent() : null, c = cards.get(t ? t.from : story.start), f = n => +n.toFixed(2) + 's';\n  if (screen === 'play' && cur.pause && !t) { $('d-read').textContent = `Card ${cur.id} is paused, so it has no timer. Story: ${source}.`; return; }\n  const b = document.createElement('b'); b.textContent = `${f(num(c.time, 5))} → ${f(timeFor(c))}`;\n  $('d-read').replaceChildren(t && t.to ? `Bridge ${t.from} → ${t.to} timer: ` : `Card ${c.id} timer: `, b, ` after ${max - left} death${max - left === 1 ? '' : 's'}. Story: ${source}.`);\n}\n$('d-step').oninput = e => { const n = num(e.target.value, NaN); if (n >= 0) { step = n; store.set('step', n); readout(); } };\n$('d-min').oninput = e => { const n = num(e.target.value, NaN); if (n >= .1) { floor = n; store.set('min', n); readout(); } };\n$('d-left').oninput = e => { const n = num(e.target.value, NaN); if (n >= 0) { left = clamp(Math.round(n), 0, max); store.set('left', left); readout(); } };\nfor (const id of ['d-step', 'd-min', 'd-left']) $(id).onblur = () => setTimeout(readout);\n$('d-reset').onclick = () => { ['step', 'min', 'left'].forEach(store.del); readSettings(); readout(); };\n$('d-file').onchange = async e => {\n  const f = e.target.files[0]; e.target.value = ''; if (!f) return;\n  try { useStory(JSON.parse(await f.text()), f.name); $('dev').open = false; showStart(); } catch (err) {\n    const why = `Couldn't load ${f.name}. ${err instanceof SyntaxError ? \"It isn't valid JSON.\" : err.message}`;\n    if (story) $('d-read').textContent = why; else problem(why);\n  }\n};\n$('dev').ontoggle = () => { if ($('dev').open) stopTimer(); else if (screen === 'play') restartCard(); };\n/* Closing the panel refills the bar, so new numbers apply at once */\nfunction restartCard() { for (const t of timers) t.left = t.total = timeFor(cards.get(t.from)) * 1000; drawBar(level()); resume(); readout(); }\n$('dev').hidden = !SHOW_DEV;\n\ndocument.addEventListener('visibilitychange', () => document.hidden ? stopTimer() : resume());\naddEventListener('keydown', e => {\n  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('#dev')) return;\n  if (screen === 'dead' && e.key.toLowerCase() === 'r') reincarnate();\n  if (screen === 'play' && e.key >= '1' && e.key \u003c= '9') $('choices').children[e.key - 1]?.click();\n});\n\n/* ---------- for the editor's Edit button ---------- */\nif (previewing) window.PREVIEW = {\n  onchange: null,                          // called whenever a new screen comes up\n  where: () => screen === 'start' ? 'opening' : String(cur.id),\n  edit(on) {                               // stop the clock and make room, or put things back and refill the bar\n    const dev = $('dev');\n    if (on) {\n      frozen = true; stopTimer(); this.dev = dev.open; dev.open = false;\n      if (screen === 'dead' && cur.choices.length) { timers = fallen.map(t => ({ ...t, left: t.total })); show(cur.id); }     // ran out of time: back to that card\n    } else { frozen = false; dev.open = this.dev; if (!dev.open && screen === 'play') restartCard(); }\n  },\n  update(data) {                           // same cards, new words: repaint without moving on\n    story = { ...data, start: String(data.start) }; cards = new Map(data.cards.map(c => [String(c.id), c]));\n    if (cur) cur = cards.get(String(cur.id));\n    if (screen === 'start') paint(...opening());\n    else if (screen === 'play') paint(...question(cur));\n    else if (!cur.choices.length) { $('why').replaceChildren(rich(cur.text || '')); $('why').style.setProperty('--size', sizeOf(cur.size)); drawWord(); }\n  }\n};\n\n/* ---------- load the story ---------- */\n/* No story to play: say why, and offer to pick the file by hand */\nfunction problem(why) {\n  setScreen('start'); drawBar(1);\n  ask('No story', why, [{ label: `Choose ${STORY_FILE}`, go: () => $('d-file').click() }]);\n}\nasync function load() {\n  if (previewing) { ['left', 'step', 'min'].forEach(store.del); return useStory(window.STORY, 'from the editor'); }\n  let res;\n  try { res = await fetch(STORY_FILE, { cache: 'no-cache' }); } catch {\n    throw Error(location.protocol === 'file:' ? `This page was opened from disk, and browsers won't let it read ${STORY_FILE} from there.` : `Couldn't reach ${STORY_FILE}. Check the connection and reload.`);\n  }\n  if (!res.ok) throw Error(res.status === 404 ? `There's no ${STORY_FILE} in the same folder as this page.` : `Couldn't load ${STORY_FILE} (error ${res.status}).`);\n  let data; try { data = await res.json(); } catch { throw Error(`${STORY_FILE} isn't valid JSON.`); }\n  useStory(data, STORY_FILE);\n}\n(async () => {\n  const fonts = list => document.fonts ? Promise.all(list.map(w => document.fonts.load(w + ' 40px Roboto'))).catch(() => {}) : 0;\n  let font = fonts(['700', '900']), failed = ''; try { await load(); } catch (e) { failed = e.message; }\n  if (story && /[_*]/.test(JSON.stringify(story))) font = Promise.all([font, fonts(['italic 700', 'italic 900'])]);\n  await Promise.race([font, new Promise(r => setTimeout(r, 1500))]);\n  if (failed) problem(failed); else if (window.PLAY_FROM) playFrom(window.PLAY_FROM); else showStart();\n  document.fonts?.ready.then(refit);\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n"</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage'), world = $('world'), wires = $('wires');
+const AUTOSAVE = 'rapidfiction:editor', W = 310, GAPX = 130, GAPY = 26, HEAD = 27, INTROX = -W - GAPX;
+const DEFAULTS = { title: '', speedUp: 0.04, minTime: 0.5, reincarnations: 100, opening: '', startButton: '', openingSize: 0, fontSize: 100 };
+
+/* S.cards: uid → {uid, name, text, time, ending, parent, seq, bridge, choices:[{label, to, link}]}
+   A plain choice owns the card it leads to; a link ("connect") points at a card owned elsewhere.
+   bridge: uid of the card that stops this card's timer. pause: the bar doesn't move on this card.
+   size: text size slider, -50 to 50, meaning 80% smaller to 80% bigger than S.fontSize (%). Cards nothing owns any more sit in S.loose. */
+let S, introY = 0, uidN = 0, seqN = 0, view = { x: 40, y: 0, k: 1 }, undoStack = [], fileHandle = null;
+
+const numb = (v, d) => { const n = String(v ?? '').trim() === '' ? NaN : Number(v); return Number.isFinite(n) ? n : d; };
+const step = v => Math.round(Math.min(50, Math.max(-50, numb(v, 0))));
+const kids = c => c.choices.filter(h => !h.link).map(h => S.cards.get(h.to));
+const all = () => [...S.cards.values()];
+function card(o = {}) { const c = { uid: ++uidN, name: '', text: '', time: 5, ending: 'dead', parent: null, seq: 0, bridge: null, pause: false, size: 0, choices: [], ...o }; S.cards.set(c.uid, c); return c; }
+function blank() { S = { ...DEFAULTS, cards: new Map(), loose: [] }; S.root = card(); }
+const letter = i => (i >= 26 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(97 + i % 26);
+
+/* 1 is the first card. Each later batch of choices takes the next number, lettered if there's more than one. */
+function numbering() {
+  const groups = S.loose.map(c => ({ seq: c.seq0, ks: [c] }));
+  for (const c of all()) { const ks = kids(c); if (ks.length) groups.push({ seq: c.seq, ks }); }
+  groups.sort((a, b) => a.seq - b.seq);
+  const order = [S.root]; S.root.num = '1';
+  groups.forEach((g, n) => g.ks.forEach((k, i) => { k.num = (n + 2) + (g.ks.length > 1 ? letter(i) : ''); order.push(k); }));
+  return order;
+}
+
+/* ---------- JSON in and out ---------- */
+function toJSON() {
+  const order = numbering();
+  return {
+    format: 'rapid-fiction', version: 1, title: S.title, ...(S.opening ? { opening: S.opening } : {}), ...(S.startButton ? { startButton: S.startButton } : {}), ...(S.openingSize ? { openingSize: S.openingSize } : {}), ...(S.fontSize !== 100 ? { fontSize: S.fontSize } : {}), speedUp: S.speedUp, minTime: S.minTime, reincarnations: S.reincarnations, start: '1',
+    cards: order.map(c => {
+      const o = { id: c.num, name: c.name, text: c.text, time: c.time };
+      if (c.size) o.size = c.size;
+      if (c.pause) o.pause = true;
+      if (c.bridge) o.bridge = S.cards.get(c.bridge).num;
+      o.choices = c.choices.map(h => ({ to: S.cards.get(h.to).num, ...(h.label ? { label: h.label } : {}), ...(h.link ? { connect: true } : {}) }));
+      if (!c.choices.length) o.ending = c.ending;
+      return o;
+    })
+  };
+}
+function fromJSON(d) {
+  if (!d || !Array.isArray(d.cards) || !d.cards.length) throw Error("it isn't a play-file");
+  const old = S; let dropped = 0;
+  try {
+    S = { title: String(d.title ?? ''), opening: String(d.opening ?? ''), startButton: String(d.startButton ?? ''), openingSize: step(d.openingSize), fontSize: Math.min(500, Math.max(10, numb(d.fontSize, 100))), speedUp: numb(d.speedUp, .04), minTime: numb(d.minTime, .5), reincarnations: numb(d.reincarnations, 100), cards: new Map(), loose: [] };
+    const by = new Map();
+    for (const c of d.cards) {
+      if (by.has(String(c.id))) throw Error(`two cards are both called ${c.id}`);
+      by.set(String(c.id), card({ name: String(c.name ?? ''), text: String(c.text ?? ''), time: Math.max(.1, numb(c.time, 5)), ending: c.ending === 'win' ? 'win' : 'dead', pause: c.pause === true, size: step(c.size), src: c }));
+    }
+    S.root = by.get(String(d.start ?? d.cards[0].id)) || by.values().next().value;
+    const pos = new Map(d.cards.map((c, i) => [by.get(String(c.id)), i])), owned = new Set([S.root]);
+    const walk = first => {
+      for (const q = [first]; q.length;) {
+        const c = q.shift();
+        for (const h of c.src.choices || []) {
+          const t = by.get(String(h.to)); if (!t) { dropped++; continue; }
+          const link = !!h.connect || owned.has(t);
+          c.choices.push({ label: String(h.label ?? ''), to: t.uid, link });
+          if (!link) { owned.add(t); t.parent = c.uid; q.push(t); }
+        }
+        c.seq = Math.min(Infinity, ...kids(c).map(k => pos.get(k)));
+      }
+    };
+    walk(S.root);
+    const wanted = new Set(d.cards.flatMap(c => (c.choices || []).filter(h => !h.connect).map(h => by.get(String(h.to)))));
+    for (const pass of [c => !wanted.has(c), () => true])          // loose cards that head a branch first
+      for (const c of by.values()) if (!owned.has(c) && pass(c)) { owned.add(c); c.seq0 = pos.get(c); S.loose.push(c); walk(c); }
+    for (const c of by.values()) { const b = c.src.bridge == null ? null : by.get(String(c.src.bridge)); if (b && b !== c) c.bridge = b.uid; }
+    for (const c of by.values()) delete c.src;
+    seqN = d.cards.length + 1;
+  } catch (e) { S = old; throw e; }
+  return dropped;
+}
+
+/* Walk every route, carrying the bridges that are running, to see whose own time is never used
+   and which bridges have no way across. */
+function analyse() {
+  const seen = new Set(), met = new Set(), timed = new Set(), done = new Set(), q = [[S.root, []]];
+  for (const c of all()) c.inside = null;
+  while (q.length && seen.size < 20000) {
+    let [c, run] = q.pop();
+    run = run.filter(b => S.cards.get(b).bridge !== c.uid || (done.add(b), false));
+    if (c.bridge && !run.includes(c.uid)) { run = [...run, c.uid].sort(); timed.add(c); } else if (!run.length) timed.add(c);
+    const inside = run.filter(b => b !== c.uid); if (!c.inside || inside.length < c.inside.length) c.inside = inside;
+    const key = c.uid + ':' + run; if (seen.has(key)) continue;
+    seen.add(key); met.add(c);
+    for (const h of c.choices) q.push([S.cards.get(h.to), run]);
+  }
+  for (const c of all()) c.untimed = met.has(c) && !timed.has(c);
+  S.stuck = all().filter(c => c.bridge && met.has(c) && !done.has(c.uid));
+}
+
+/* ---------- undo + autosave ---------- */
+const snap = () => JSON.stringify(toJSON());
+function remember(s = snap()) { if (undoStack.at(-1) !== s) undoStack.push(s); if (undoStack.length > 200) undoStack.shift(); $('undo').disabled = false; }
+function undo() {
+  const s = undoStack.pop(); if (!s) return;
+  fromJSON(JSON.parse(s)); render(); say('Undone.');
+}
+/* Every edit is saved in this browser straight away: the story as it stands, then the steps back (newest kept first if space runs short) */
+let saveT, draft = '';                       // draft: what the status line says about it
+function autosave() { clearTimeout(saveT); saveT = setTimeout(saveDraft, 200); }
+function saveDraft() {
+  clearTimeout(saveT); const was = draft;
+  try { localStorage.setItem(AUTOSAVE, snap()); draft = 'Draft saved'; } catch { draft = "Can't save a draft in this browser, so use Save JSON"; }
+  let size = 0, keep = undoStack.length; while (keep && (size += undoStack[keep - 1].length) < 1500000) keep--;
+  for (let h = undoStack.slice(keep); ; h = h.slice(Math.ceil(h.length / 2))) {
+    try { localStorage.setItem(AUTOSAVE + ':undo', JSON.stringify(h)); break; } catch { if (!h.length) break; }
+  }
+  if (was !== draft && !playing) status();
+}
+addEventListener('pagehide', saveDraft);
+
+/* ---------- drawing ---------- */
+function el(tag, props = {}, ...kidsEl) { const n = document.createElement(tag); for (const k in props) k in n ? n[k] = props[k] : n.setAttribute(k, props[k]); n.append(...kidsEl); return n; }
+const FORMAT = 'Formatting: _italic_   **bold**   ~~struck through~~   (Ctrl+I and Ctrl+B work too)';
+const nameOf = c => c.name || `card ${c.num}`;
+const pct = v => v ? (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 1.6) + '%' : '0%';
+function sizeEl(v, f) {
+  return el('div', { className: 'size' + (v ? ' set' : '') }, 'text size', el('input', { type: 'range', min: -50, max: 50, step: 1, value: v, 'data-f': f, 'aria-label': 'Text size', title: 'From 80% smaller to 80% bigger than the master font size' }),
+    el('button', { type: 'button', textContent: pct(v), title: 'Back to the master size', 'data-reset': f }));
+}
+function cardEl(c) {
+  const isEnd = !c.choices.length && c !== S.root, still = c.pause && !c.bridge;      // a paused card with a bridge still sets the bridge's time
+  const n = el('section', { className: 'card' + (isEnd || c.untimed || still ? ' untimed' : '') });
+  n.dataset.uid = c.uid; n.setAttribute('aria-label', 'Card ' + c.num);
+  const top = el('div', { className: 'top' }, el('span', { className: 'num', textContent: c.num }), el('input', { value: c.name, placeholder: 'Name', 'data-f': 'name', 'aria-label': 'Name' }));
+  if (c !== S.root || (c.choices.length === 1 && !c.choices[0].link)) top.append(el('button', { className: 'x', textContent: '×', title: 'Remove this card. Asks first if there are cards after it', 'data-a': 'del', 'aria-label': 'Remove card ' + c.num }));
+  const mid = el('div', { className: 'mid' }, el('textarea', { value: c.text, placeholder: 'One short line', 'data-f': 'text', 'aria-label': 'Text', title: FORMAT }),
+    el('div', { className: 'time' },
+      el('label', { className: 'secs', title: isEnd ? 'Not used while this card is an ending' : still ? 'Paused: this card has no timer' : c.untimed ? 'Not used: a bridge timer is always running here' : 'Seconds on a fresh start' }, 'time (s)', el('input', { type: 'number', min: .1, step: .1, value: c.time, disabled: still, 'data-f': 'time' })),
+      el('label', { className: 'pause', title: 'The bar never moves while this card is showing' }, el('input', { type: 'checkbox', checked: c.pause, 'data-f': 'pause' }), 'pause')));
+  const acts = el('div', { className: 'acts' }, el('button', { className: 'add', textContent: '+', title: 'Add a choice', 'data-a': 'add', 'aria-label': 'Add a choice' }), el('button', { textContent: 'connect', title: 'Add a choice that goes to an existing card. Click for a list, or drag onto the card', 'data-a': 'connect', 'data-drag': 'connect' }));
+  if (c.choices.length) {
+    const t = S.cards.get(c.bridge), b = el('div', { className: 'span' + (t ? ' on' : '') }, el('button', { textContent: t ? 'bridge → ' + t.num : 'bridge', title: "Keep this card's timer running until the player reaches another card. Click for a list, or drag onto the card", 'data-a': 'bridge', 'data-drag': 'bridge' }));
+    if (t) b.append(el('button', { className: 'x', textContent: '×', title: 'Remove the bridge', 'data-a': 'unbridge', 'aria-label': 'Remove the bridge' }));
+    acts.append(b);
+  }
+  if (isEnd) acts.append(el('div', { className: 'fate' }, ...['dead', 'win'].map(f => el('button', { className: f, textContent: f.toUpperCase(), 'aria-pressed': String(c.ending === f), 'data-a': f }))));
+  n.append(top, mid, sizeEl(c.size, 'size'), acts);
+  c.choices.forEach((h, i) => {
+    const t = S.cards.get(h.to);
+    const r = el('div', { className: 'ch' + (h.link ? ' link' : '') }, el('span', { className: 'l', textContent: letter(i) }),
+      el('input', { value: h.label, placeholder: nameOf(t), title: "Button text. Leave empty to use the next card's name.", 'data-f': 'label', 'aria-label': 'Button text for choice ' + letter(i) }));
+    if (h.link) r.append(el('button', { className: 'to', textContent: '→ ' + t.num, title: 'Change where this goes. Click for a list, or drag onto a card', 'data-a': 'retarget', 'data-drag': 'retarget' }));
+    r.append(el('button', { className: 'x', textContent: '×', title: h.link ? 'Remove this connection' : 'Remove the card this leads to. Asks first if there are cards after it', 'data-a': 'cut', 'aria-label': 'Delete choice ' + letter(i) }));
+    r.append(el('button', { className: 'port', title: 'Send this choice somewhere else. Click for a list, or drag onto a card', 'data-a': 'retarget', 'data-drag': 'retarget', 'aria-label': `Choice ${letter(i)} goes to ${t.num}. Change` }));
+    r.dataset.i = i; r.dataset.to = h.to; n.append(r);
+  });
+  n.append(el('button', { className: 'here', textContent: 'Play here', title: 'Open the game on this card, paused', 'data-a': 'here' }));
+  return n;
+}
+/* The screen before the game: title, opening line, start button */
+function introEl() {
+  const n = el('section', { className: 'card intro', 'aria-label': 'Pre-game card', title: 'What players see before the game starts' });
+  n.append(el('div', { className: 'top' }, el('span', { className: 'num', textContent: 'pre-game' }), el('input', { value: S.title, placeholder: 'Game title', 'data-f': 'title', 'aria-label': 'Game title' })),
+    el('div', { className: 'mid' }, el('textarea', { value: S.opening, placeholder: 'Choose before the bar runs out.', 'data-f': 'opening', 'aria-label': 'Opening line', title: FORMAT })),
+    sizeEl(S.openingSize, 'openingSize'),
+    el('div', { className: 'ch' }, el('input', { value: S.startButton, placeholder: 'Start', 'data-f': 'startButton', 'aria-label': 'Start button text' }), el('span', { className: 'dot' })));
+  return n;
+}
+function render() {
+  closeAsk();
+  for (const c of all()) if (!c.choices.length) c.bridge = null;
+  numbering(); analyse();
+  world.querySelectorAll('.card').forEach(n => n.remove());
+  world.append(S.intro = introEl());
+  for (const c of all()) world.append(c.el = cardEl(c));
+  layout(); wire(); apply(); status(); autosave();
+  for (const k of ['speedUp', 'minTime', 'fontSize']) $(k).value = S[k];
+  $('undo').disabled = !undoStack.length;
+}
+/* Tidy left-to-right tree: every card is centred against the cards it leads to */
+function layout() {
+  for (const c of all()) c.h = c.el.offsetHeight;
+  const size = c => { const ks = kids(c); c.kh = ks.reduce((s, k) => s + size(k), 0) + GAPY * Math.max(0, ks.length - 1); return c.sh = Math.max(c.h, c.kh); };
+  const place = (c, x, top) => {
+    c.x = x; c.y = top + (c.sh - c.h) / 2;
+    let t = top + (c.sh - c.kh) / 2;
+    for (const k of kids(c)) { place(k, x + W + GAPX, t); t += k.sh + GAPY; }
+  };
+  let top = 0;
+  for (const r of [S.root, ...S.loose]) { size(r); place(r, 0, top); top += r.sh + GAPY * 3; }
+  for (const c of all()) { c.el.style.left = c.x + 'px'; c.el.style.top = c.y + 'px'; }
+  introY = S.root.y + (S.root.h - S.intro.offsetHeight) / 2;
+  S.intro.style.left = INTROX + 'px'; S.intro.style.top = introY + 'px';
+}
+function wire() {
+  const b = S.intro.querySelector('.ch'), ix = INTROX + W, iy = introY + b.offsetTop + b.offsetHeight / 2 + 2, ry = S.root.y + HEAD, g = GAPX / 2;
+  const spots = [{ c: null, i: 0, t: S.root, p: [[ix, iy], [ix + g, iy], [-9 - g, ry], [-9, ry]] }];
+  let out = `<path d="M${ix} ${iy}C${ix + g} ${iy} ${-9 - g} ${ry} -9 ${ry}"/><path class="tip" d="M0 ${ry}l-11 -6v12z"/>`;
+  for (const c of all()) c.el.querySelectorAll('.ch').forEach((r, i) => {
+    const h = c.choices[i], t = S.cards.get(h.to), cls = h.link ? 'link' : '';
+    const x1 = c.x + W, y1 = c.y + r.offsetTop + r.offsetHeight / 2 + 2, x2 = t.x - 9, y2 = t.y + HEAD, dx = x2 - x1;
+    let a = Math.max(50, dx / 2), b = a, s1 = 0, s2 = 0;
+    if (h.link && dx < 40) {                         // going back: swing round above or below the cards
+      a = b = Math.min(420, 120 + Math.abs(dx) * .22);
+      const s = (y2 >= y1 ? 1 : -1) * Math.min(260, 90 + Math.abs(dx) * .12); s1 = s; s2 = t === c ? -s : Math.abs(y2 - y1) < 200 ? s : -s * .4;
+    }
+    spots.push({ c, i, t, link: h.link, p: [[x1, y1], [x1 + a, y1 + s1], [x2 - b, y2 + s2], [x2, y2]] });
+    out += `<path class="${cls}" d="M${x1} ${y1}C${x1 + a} ${y1 + s1} ${x2 - b} ${y2 + s2} ${x2} ${y2}"/><path class="tip ${cls}" d="M${x2 + 9} ${y2}l-11 -6v12z"/>`;
+  });
+  for (const c of all()) if (c.bridge) out += arch(c, S.cards.get(c.bridge));
+  wires.innerHTML = out;
+  placePlus(spots);
+}
+/* A + halfway along each noodle, or as near to halfway as keeps it off the cards and off the other +s */
+function placePlus(spots) {
+  const put = [], boxes = all();
+  spots.sort((a, b) => !!a.link - !!b.link);
+  $('plus').replaceChildren(...spots.map(({ c, i, t, p }) => {
+    let best = null;
+    for (let n = 0; n < 17 && !(best && !best.bad); n++) {
+      const k = .5 + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * .05, u = 1 - k, w = [u * u * u, 3 * u * u * k, 3 * u * k * k, k * k * k];
+      const x = w.reduce((s, v, j) => s + v * p[j][0], 0), y = w.reduce((s, v, j) => s + v * p[j][1], 0);
+      const bad = boxes.some(b => x > b.x - 16 && x < b.x + W + 16 && y > b.y - 16 && y < b.y + b.h + 16) * 2 + put.some(([a, b]) => Math.hypot(a - x, b - y) < 30);
+      if (!best || bad < best.bad) best = { x, y, bad };
+    }
+    put.push([best.x, best.y]);
+    const what = `Insert a card between ${c ? c.num : 'pre-game'} and ${t.num}`, b = el('button', { title: what, 'aria-label': what });
+    b.style.left = best.x + 'px'; b.style.top = best.y + 'px'; b.onclick = () => insertCard(c, i); return b;
+  }));
+}
+/* A dotted arch from the top (or bottom) edge of one card to the other, as low as it can be while missing the cards between */
+function arch(a, b) {
+  const x1 = a.x + W - 40, x2 = b.x + 40; let best = null;
+  for (const h of [90, 160, 260, 400, 600, 850]) for (const up of [true, false]) {
+    const y1 = up ? a.y : a.y + a.h, y2 = up ? b.y : b.y + b.h, c1 = y1 + (up ? -h : h), c2 = y2 + (up ? -h : h);
+    let hits = 0;
+    for (let i = 1; i < 30; i++) {
+      const t = i / 30, u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      const x = (k[0] + k[1]) * x1 + (k[2] + k[3]) * x2, y = k[0] * y1 + k[1] * c1 + k[2] * c2 + k[3] * y2;
+      for (const c of all()) if (x > c.x - 6 && x < c.x + W + 6 && y > c.y - 6 && y < c.y + c.h + 6) hits++;
+    }
+    if (!best || hits < best.hits) best = { hits, d: `M${x1} ${y1}C${x1} ${c1} ${x2} ${c2} ${x2} ${y2}`, ends: [[x1, y1], [x2, y2]] };
+  }
+  return `<path class="bridge" d="${best.d}"/>` + best.ends.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7"/>`).join('');
+}
+function apply() { world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`; stage.style.backgroundPosition = `${view.x}px ${view.y}px`; stage.style.backgroundSize = `${24 * view.k}px ${24 * view.k}px`; }
+let sayT;
+function say(t, warn, canUndo) {
+  $('msg').textContent = t; $('msg').className = warn ? 'warn' : ''; clearTimeout(sayT); sayT = setTimeout(status, canUndo ? 9000 : 5000);
+  if (canUndo) $('msg').append(el('button', { textContent: '↶ Undo', onclick: undo }));
+}
+function status() {
+  clearTimeout(sayT);
+  const n = S.cards.size, un = all().filter(c => !c.name).length;
+  const bad = S.stuck.map(c => `No route across the bridge from ${c.num} to ${S.cards.get(c.bridge).num}.`)[0];
+  const loose = S.loose.length ? `, ${S.loose.length} loose` : '';
+  $('msg').className = ''; $('msg').textContent = `${n} card${n === 1 ? '' : 's'}${un ? `, ${un} without a name` : ''}${loose}${bad ? '. ' + bad : ''}${draft ? '. ' + draft : ''}`;
+}
+
+/* ---------- view ---------- */
+function home() { const r = stage.getBoundingClientRect(); view.k = Math.min(1, (r.width - 32) / W); view.x = Math.min(40, 16 + r.width * .02) - INTROX * view.k; view.y = r.height / 2 - (S.root.y + S.root.h / 2) * view.k; apply(); }
+function zoomAt(f, px, py) { const k = Math.min(2, Math.max(.08, view.k * f)); view.x = px - (px - view.x) * k / view.k; view.y = py - (py - view.y) * k / view.k; view.k = k; apply(); }
+function fit() {
+  const r = stage.getBoundingClientRect(), cs = all();
+  const x0 = INTROX, y0 = Math.min(introY, ...cs.map(c => c.y)), x1 = Math.max(...cs.map(c => c.x + W)), y1 = Math.max(introY + S.intro.offsetHeight, ...cs.map(c => c.y + c.h));
+  view.k = Math.min(1, Math.max(.08, Math.min((r.width - 80) / (x1 - x0), (r.height - 110) / (y1 - y0))));
+  view.x = (r.width - (x1 - x0) * view.k) / 2 - x0 * view.k; view.y = (r.height - 40 - (y1 - y0) * view.k) / 2 - y0 * view.k; apply();
+}
+const zoomMid = f => { const r = stage.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); };
+$('zin').onclick = () => zoomMid(1.25); $('zout').onclick = () => zoomMid(.8); $('fit').onclick = fit;
+stage.addEventListener('wheel', e => { e.preventDefault(); closePop(); const r = stage.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? .05 : e.ctrlKey ? .01 : .0015)), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+/* The browser scrolls clipped areas to reach a focused field; turn that into a pan */
+stage.addEventListener('scroll', () => { if (stage.scrollLeft || stage.scrollTop) { view.x -= stage.scrollLeft; view.y -= stage.scrollTop; stage.scrollLeft = stage.scrollTop = 0; apply(); } });
+const ptr = new Map();
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('#zoom')) return;
+  const touch = e.pointerType !== 'mouse', live = e.target.closest('button,input,textarea,label');
+  if (drag) { if (!touch) return; ptr.set(drag.id, { x: drag.x, y: drag.y, on: true }); endDrag(); }     // second finger: pinch instead
+  else if (e.target.closest('[data-drag]') && e.button !== 1 && !ptr.size) return startDrag(e);
+  if (e.target.matches('[type=range]') && e.button !== 1 && !ptr.size) { typed = false; before = snap(); return; }
+  if (live && !touch && e.button !== 1) return;
+  if (!live) { if (!touch) e.preventDefault(); document.activeElement?.blur(); }
+  const p = { x: e.clientX, y: e.clientY, on: !live || ptr.size > 0 }; ptr.set(e.pointerId, p);
+  if (p.on) grab(e.pointerId);
+});
+function grab(id) { try { stage.setPointerCapture(id); } catch {} stage.classList.add('pan'); }
+stage.addEventListener('pointermove', e => {
+  const p = ptr.get(e.pointerId); if (!p) return;
+  if (!p.on) { if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) return; p.on = true; grab(e.pointerId); }
+  const r = stage.getBoundingClientRect();
+  if (ptr.size === 2) {
+    const o = [...ptr].find(([id]) => id !== e.pointerId)[1], d0 = Math.hypot(p.x - o.x, p.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y);
+    if (d0 > 5) zoomAt(d1 / d0, (o.x + p.x) / 2 - r.left, (o.y + p.y) / 2 - r.top);
+    view.x += (e.clientX - p.x) / 2; view.y += (e.clientY - p.y) / 2; apply();
+  } else { view.x += e.clientX - p.x; view.y += e.clientY - p.y; apply(); }
+  p.x = e.clientX; p.y = e.clientY;
+});
+for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, e => { ptr.delete(e.pointerId); if (!ptr.size) stage.classList.remove('pan'); });
+
+/* ---------- drag to connect ----------
+   Anything with data-drag (connect, bridge, a choice's dot or its → chip): click opens the list, drag draws a noodle. */
+let drag = null, swallow = false;
+function startDrag(e) {
+  const b = e.target.closest('[data-drag]'), c = S.cards.get(+b.closest('.card').dataset.uid);
+  closePop();
+  drag = { id: e.pointerId, b, c, i: +b.closest('.ch')?.dataset.i, kind: b.dataset.drag, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, slop: e.pointerType === 'mouse' ? 5 : 10, live: false, over: null };
+  b.setPointerCapture(e.pointerId);
+}
+const toWorld = (x, y) => { const r = stage.getBoundingClientRect(); return [(x - r.left - view.x) / view.k, (y - r.top - view.y) / view.k]; };
+function drawDrag() {
+  const r = drag.b.getBoundingClientRect(), port = drag.b.classList.contains('port');
+  const [x1, y1] = toWorld(port ? r.left + 9 * view.k : (r.left + r.right) / 2, (r.top + r.bottom) / 2), [x2, y2] = toWorld(drag.x, drag.y), a = Math.max(40, Math.abs(x2 - x1) / 2);
+  $('drag').innerHTML = `<path class="${drag.kind}" d="M${x1} ${y1}C${x1 + a} ${y1} ${x2 - a} ${y2} ${x2} ${y2}"/>`;
+  const n = document.elementFromPoint(drag.x, drag.y)?.closest('.card'), t = n && S.cards.get(+n.dataset.uid), over = t && t !== drag.c ? t : null;
+  if (over !== drag.over) { drag.over?.el.classList.remove('hl'); over?.el.classList.add('hl'); drag.over = over; }
+}
+function dragLoop() {                        // near an edge, the view slides that way
+  if (!drag?.live) return;
+  const r = stage.getBoundingClientRect(), m = Math.min(56, r.width * .13), push = (p, a, b) => p < a + m ? Math.min(1, (a + m - p) / m) : p > b - m ? -Math.min(1, (p - b + m) / m) : 0;
+  const dx = push(drag.x, r.left, r.right), dy = push(drag.y, r.top, r.bottom);
+  if (dx || dy) { view.x += dx * 11; view.y += dy * 11; apply(); drawDrag(); }
+  requestAnimationFrame(dragLoop);
+}
+function endDrag(drop) {
+  const d = drag; drag = null; $('drag').innerHTML = ''; document.body.classList.remove('dragging'); d.over?.el.classList.remove('hl');
+  if (d.live) swallow = true;
+  if (drop && d.live && d.over) ACT[d.kind](d.c, d.over, d.i);
+}
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.live) { if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < drag.slop) return; drag.live = true; document.body.classList.add('dragging'); requestAnimationFrame(dragLoop); }
+  drawDrag();
+});
+addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) endDrag(true); });
+addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(); });
+addEventListener('pointerdown', () => { swallow = false; }, true);            // only ever swallow the drag's own click
+world.addEventListener('click', e => { if (swallow) { swallow = false; e.stopImmediatePropagation(); } }, true);
+world.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag]')) e.preventDefault(); });
+
+/* ---------- editing ---------- */
+/* Run a change, keeping the clicked card still on screen while the layout shifts around it */
+function change(c, fn) {
+  const at = () => c ? [c.x, c.y] : [INTROX, introY];                       // c is null for the pre-game card
+  remember(); const [x, y] = at(); fn(); render();
+  if (!c || S.cards.has(c.uid)) { const [x2, y2] = at(); view.x += (x - x2) * view.k; view.y += (y - y2) * view.k; apply(); }
+}
+function focusField(c, f) { c.el.querySelector(`[data-f=${f}]`)?.focus({ preventScroll: true }); }
+function addChoice(c) {
+  let n;
+  change(c, () => { if (!kids(c).length) c.seq = ++seqN; n = card({ time: c.time, parent: c.uid }); c.choices.push({ label: '', to: n.uid, link: false }); });
+  showNew(n, c);
+}
+function showNew(n, c) {
+  // Bring the new card into view, but never push the card being worked on off-screen (so + can be pressed again)
+  const right = view.x + (n.x + W) * view.k + 24 - stage.clientWidth;
+  if (right > 0) { view.x -= Math.min(right, Math.max(0, view.x + (c ? c.x : INTROX) * view.k - 12)); apply(); }
+  if (matchMedia('(hover:hover)').matches) focusField(n, 'name');          // on touch this would throw the keyboard up
+}
+/* The + on a noodle: a new card takes the noodle's place, with one choice leading to where it used to go */
+function insertCard(c, i) {
+  const seqs = () => [...all().filter(k => kids(k).length).map(k => k.seq), ...S.loose.map(l => l.seq0)];
+  let n;
+  change(c, () => {
+    if (!c) {                                // between the pre-game card and card 1: the new card becomes card 1
+      const old = S.root; n = card({ time: old.time }); n.seq = Math.min(1, ...seqs()) - 1;
+      n.choices.push({ label: '', to: old.uid, link: false }); old.parent = n.uid; S.root = n; return;
+    }
+    const h = c.choices[i], t = S.cards.get(h.to), link = h.link;
+    n = card({ time: c.time, parent: c.uid });
+    if (link) { if (!kids(c).length) c.seq = ++seqN; }
+    else {                                   // number the card it pushes along straight after this batch, not last of all
+      const next = Math.min(...seqs().filter(v => v > c.seq)); n.seq = Number.isFinite(next) ? (c.seq + next) / 2 : ++seqN; t.parent = n.uid;
+    }
+    n.choices.push({ label: '', to: t.uid, link }); h.to = n.uid; h.link = false;
+  });
+  showNew(n, c);
+}
+/* Take one card out, like popping it from a list: every choice that led to it now leads to wherever it led */
+function popCard(t) {
+  const p = S.cards.get(t.parent), num = t.num, next = t.choices.filter(g => g.to !== t.uid), only = next.length === 1 ? next[0].to : null;
+  let spans = t.bridge ? 1 : 0;
+  change(t === S.root ? null : p || S.root, () => {
+    S.cards.delete(t.uid); S.loose = S.loose.filter(l => l !== t);
+    for (const k of all()) {
+      if (k.bridge === t.uid) { k.bridge = only !== k.uid ? only : null; if (!k.bridge) spans++; }
+      if (!k.choices.some(h => h.to === t.uid)) continue;
+      const kept = k.choices.filter(h => h.to !== t.uid), same = (a, b) => a.to === b.to && a.label === b.label;
+      k.choices = k.choices.flatMap(h => h.to !== t.uid ? [h] : next.flatMap(g => {
+        const n = { label: (only && h.label) || g.label, to: g.to, link: h.link || g.link }, twin = kept.find(o => same(o, n));
+        if (g.to === k.uid) return [];                       // would only lead back to itself
+        if (twin) { if (!n.link) twin.link = false; return []; }           // it already has that choice
+        kept.push(n); return [n];
+      }));
+    }
+    for (const g of next) if (!g.link) {
+      const child = S.cards.get(g.to); child.parent = p ? p.uid : null;
+      if (t === S.root) S.root = child; else if (!p) { child.seq0 = ++seqN; S.loose.push(child); }
+    }
+  });
+  say(`Removed card ${num}${spans ? `, and ${spans > 1 ? spans + ' bridges' : 'a bridge'} with it` : ''}.`, false, true);
+}
+/* × : a card with others after it asks what should happen to them */
+const branch = c => { const gone = new Set(), q = [c]; while (q.length) { const k = q.pop(); gone.add(k.uid); q.push(...kids(k)); } return gone; };
+let asking = null;
+function askRemove(c, btn) {
+  closePop(); closeAsk();
+  if (!kids(c).length) return popCard(c);
+  const gone = branch(c), box = $('ask'), at = btn.getBoundingClientRect();
+  asking = { c, btn };
+  gone.forEach(u => S.cards.get(u).el.classList.add('hl'));                   // show exactly what would go
+  $('askall').textContent = `Remove all ${gone.size} cards`; box.hidden = false;
+  box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, at.left)) + 'px';
+  box.style.top = Math.max(8, at.bottom + 6 + box.offsetHeight < innerHeight ? at.bottom + 6 : at.top - box.offsetHeight - 6) + 'px';
+  $('askone').focus({ preventScroll: true });
+}
+function closeAsk() { if (!asking) return; asking = null; $('ask').hidden = true; world.querySelectorAll('.hl').forEach(n => n.classList.remove('hl')); }
+$('askall').onclick = () => { const { c } = asking; closeAsk(); remove(c); };
+$('askone').onclick = () => { const { c } = asking; closeAsk(); popCard(c); };
+$('askno').onclick = () => { const { btn } = asking; closeAsk(); btn.focus({ preventScroll: true }); };
+addEventListener('pointerdown', e => { if (asking && !e.target.closest('#ask')) closeAsk(); }, true);
+addEventListener('resize', closeAsk);
+stage.addEventListener('wheel', closeAsk, { passive: true });
+addEventListener('keydown', e => { if (asking && e.key === 'Escape') $('askno').click(); });
+function remove(c) {                         // a card, all it owns, and any connection or bridge into them
+  const gone = branch(c), top = c === S.root;
+  const p = S.cards.get(c.parent); let cut = 0, spans = 0;
+  change(top ? null : p || S.root, () => {
+    gone.forEach(u => S.cards.delete(u)); if (top) S.root = card(); S.loose = S.loose.filter(l => !gone.has(l.uid));
+    for (const k of all()) { k.choices = k.choices.filter(h => !gone.has(h.to) || (h.link && cut++, false)); if (gone.has(k.bridge)) { k.bridge = null; spans++; } }
+  });
+  const s = [[gone.size, 'card'], [cut, 'connection'], [spans, 'bridge']].filter(([n]) => n).map(([n, w]) => `${n} ${w}${n > 1 ? 's' : ''}`);
+  say(`Deleted ${s.length > 1 ? s.slice(0, -1).join(', ') + ' and ' + s.at(-1) : s[0]}.`, false, true);
+}
+const within = (c, top) => { for (; c; c = S.cards.get(c.parent)) if (c === top) return true; return false; };
+/* A link into a loose card takes ownership of it, so it joins the tree */
+function adopt(c, h) {
+  const t = S.cards.get(h.to);
+  if (!h.link || !S.loose.includes(t) || within(c, t)) return;
+  if (!kids(c).length) c.seq = ++seqN;
+  h.link = false; t.parent = c.uid; S.loose = S.loose.filter(l => l !== t);
+}
+const ACT = {
+  connect(c, t) { change(c, () => { const h = { label: '', to: t.uid, link: true }; c.choices.push(h); adopt(c, h); }); },
+  bridge(c, t) { if (t === c) return; change(c, () => { c.bridge = t.uid; }); if (S.stuck.includes(c)) say(`No route leads from ${c.num} to ${t.num} yet, so nobody can survive this bridge.`, true); },
+  retarget(c, t, i) {
+    const h = c.choices[i], old = S.cards.get(h.to); if (t === old) return;
+    let left = false;
+    change(c, () => {
+      const owned = !h.link; h.link = true; h.to = t.uid;
+      if (owned) {                           // the card it used to own goes to another choice that leads there, or comes loose
+        old.parent = null; old.seq0 = ++seqN; S.loose.push(old); left = true;
+        for (const k of all()) for (const g of k.choices) if (left && g.to === old.uid) { adopt(k, g); left = S.loose.includes(old); }
+      }
+      adopt(c, h);
+    });
+    if (left) say(`Nothing leads to ${old.num} now. Connect something to it, or delete it.`, true);
+  }
+};
+world.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const c = S.cards.get(+b.closest('.card').dataset.uid), i = +b.closest('.ch')?.dataset.i, a = b.dataset.a;
+  if (a === 'add') addChoice(c);
+  else if (a === 'connect') openPop(b, 'Connect to…', null, t => ACT.connect(c, t));
+  else if (a === 'bridge') openPop(b, 'Timer runs until…', S.cards.get(c.bridge), t => ACT.bridge(c, t), c);
+  else if (a === 'unbridge') change(c, () => { c.bridge = null; });
+  else if (a === 'retarget') openPop(b, 'Send this choice to…', S.cards.get(c.choices[i].to), t => ACT.retarget(c, t, i));
+  else if (a === 'here') play(c);
+  else if (a === 'del') askRemove(c, b);
+  else if (a === 'cut') c.choices[i].link ? change(c, () => c.choices.splice(i, 1)) : askRemove(S.cards.get(c.choices[i].to), b);
+  else if (a === 'dead' || a === 'win') change(c, () => { c.ending = a; });
+});
+world.addEventListener('click', e => {
+  const b = e.target.closest('[data-reset]'); if (!b) return;
+  const i = b.previousElementSibling; if (+i.value === 0) return;
+  typed = false; before = snap(); i.value = 0; i.dispatchEvent(new Event('input', { bubbles: true }));
+});
+let before = null, typed = false;            // one undo step per field visit
+document.addEventListener('focusin', e => { typed = false; before = e.target.matches('#world input,#world textarea,header input') ? snap() : null; });
+function firstType() { if (!typed && before) { remember(before); typed = true; } }
+world.addEventListener('input', e => {
+  if (e.target.dataset.f === 'pause') {
+    const c = S.cards.get(+e.target.closest('.card').dataset.uid), on = e.target.checked;
+    change(c, () => { c.pause = on; }); return focusField(c, 'pause');
+  }
+  firstType();
+  if (e.target.type === 'range') {
+    const v = +e.target.value, row = e.target.closest('.size'), id = e.target.closest('.card').dataset.uid;
+    if (id) S.cards.get(+id).size = v; else S.openingSize = v;
+    row.classList.toggle('set', !!v); row.lastChild.textContent = pct(v); return autosave();
+  }
+  if (e.target.closest('.intro')) { S[e.target.dataset.f] = e.target.value; return autosave(); }
+  const f = e.target.dataset.f, c = S.cards.get(+e.target.closest('.card').dataset.uid), v = e.target.value;
+  if (f === 'label') c.choices[+e.target.closest('.ch').dataset.i].label = v;
+  else if (f === 'time') { const n = numb(v, 0); if (n > 0) c.time = n; }
+  else c[f] = v;
+  if (f === 'name') { world.querySelectorAll(`.ch[data-to="${c.uid}"] input`).forEach(n => { n.placeholder = nameOf(c); }); status(); }
+  autosave();
+});
+world.addEventListener('focusout', e => { if (e.target.dataset.f === 'time') e.target.value = S.cards.get(+e.target.closest('.card').dataset.uid)?.time ?? e.target.value; });
+for (const [k, lo, hi] of [['speedUp', 0, 1e9], ['minTime', .1, 1e9], ['fontSize', 10, 500]]) {
+  $(k).oninput = e => { firstType(); const n = numb(e.target.value, -1); if (n >= lo && n <= hi) S[k] = n; autosave(); };
+  $(k).onblur = e => { e.target.value = S[k]; };
+}
+
+/* ---------- connect dropdown ---------- */
+let pop = null;
+function openPop(btn, title, current, pick, without) {
+  closePop();
+  pop = { pick, items: numbering().filter(c => c !== without), sel: 0, shown: [], btn };
+  $('find').placeholder = title;
+  pop.sel = Math.max(0, pop.items.indexOf(current));
+  $('pop').hidden = false; $('find').value = ''; fillPop();
+  const r = btn.getBoundingClientRect(), p = $('pop');
+  if (innerWidth <= 600) { p.style.cssText = 'left:10px;right:10px;top:10px;width:auto;max-height:55vh'; }     // phones: along the top, clear of the keyboard
+  else { p.style.cssText = ''; p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, r.left)) + 'px';
+  p.style.top = (r.bottom + 4 + p.offsetHeight < innerHeight ? r.bottom + 4 : Math.max(8, r.top - p.offsetHeight - 4)) + 'px'; }
+  if (matchMedia('(hover:hover)').matches) $('find').focus({ preventScroll: true });
+  mark();
+}
+function fillPop() {
+  const q = $('find').value.trim().toLowerCase();
+  pop.shown = pop.items.filter(c => !q || c.num.startsWith(q) || (c.name + ' ' + c.text).toLowerCase().includes(q));
+  pop.sel = Math.min(pop.sel, Math.max(0, pop.shown.length - 1));
+  $('list').replaceChildren(...(pop.shown.length ? pop.shown.map((c, i) => { const li = el('li', { id: 'o' + i }, el('b', { textContent: c.num }), el('span', { textContent: c.name || '(no name)' }), el('i', { textContent: c.text })); li.setAttribute('role', 'option'); li.dataset.i = i; return li; }) : [el('li', { className: 'none', textContent: 'No cards match.' })]));
+  mark();
+}
+function mark() {
+  world.querySelectorAll('.hl').forEach(n => n.classList.remove('hl'));
+  [...$('list').children].forEach((li, i) => li.setAttribute('aria-selected', i === pop.sel && !!pop.shown.length));
+  pop.shown[pop.sel]?.el.classList.add('hl'); $('find').setAttribute('aria-activedescendant', 'o' + pop.sel);
+  $('list').children[pop.sel]?.scrollIntoView({ block: 'nearest' });
+}
+function closePop() { if (!pop) return; pop = null; $('pop').hidden = true; world.querySelectorAll('.hl').forEach(n => n.classList.remove('hl')); }
+function choosePop() { const t = pop.shown[pop.sel], f = pop.pick; if (!t) return; closePop(); f(t); }
+$('find').oninput = () => { pop.sel = 0; fillPop(); };
+$('find').onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = pop.shown.length; if (n) { pop.sel = (pop.sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; mark(); } }
+  else if (e.key === 'Enter') { e.preventDefault(); choosePop(); }
+  else if (e.key === 'Escape') { e.stopPropagation(); const b = pop.btn; closePop(); b.focus({ preventScroll: true }); }
+};
+$('list').onmousemove = e => { const li = e.target.closest('[data-i]'); if (li && +li.dataset.i !== pop.sel) { pop.sel = +li.dataset.i; mark(); } };
+$('list').onclick = e => { const li = e.target.closest('[data-i]'); if (li) { pop.sel = +li.dataset.i; choosePop(); } };
+addEventListener('pointerdown', e => { if (pop && !e.target.closest('#pop')) closePop(); }, true);
+addEventListener('resize', () => { if (document.activeElement !== $('find')) closePop(); });     // a phone keyboard opening also resizes
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (drag) endDrag(); else closePop(); } });
+
+/* ---------- file ---------- */
+$('new').onclick = () => { remember(); blank(); fileHandle = null; render(); home(); say('New story.', false, true); };
+$('open').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const was = snap();
+  try { const lost = fromJSON(JSON.parse(await f.text())); remember(was); fileHandle = null; render(); fit(); say(lost ? `Opened ${f.name}, but ${lost} choice${lost > 1 ? 's' : ''} led nowhere and had to go.` : `Opened ${f.name}.`, lost); }
+  catch (err) { say(`Couldn't open ${f.name}: ${err instanceof SyntaxError ? "it isn't valid JSON" : err.message}.`, true); }
+};
+async function save() {
+  const text = JSON.stringify(toJSON(), null, 2) + '\n';
+  if (window.showSaveFilePicker) try {       // Chrome and Edge: pick the file once, then keep saving over it
+    fileHandle ??= await showSaveFilePicker({ suggestedName: 'story.json', types: [{ description: 'Play-file', accept: { 'application/json': ['.json'] } }] });
+    const w = await fileHandle.createWritable(); await w.write(text); await w.close();
+    return say(`Saved ${fileHandle.name}.`);
+  } catch (e) { if (e.name === 'AbortError') return; fileHandle = null; }
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: 'story.json' });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say('Downloaded story.json.');
+}
+$('save').onclick = save; $('undo').onclick = undo;
+let playing = null;                         // {f: the iframe, from: card or null, edited}
+function play(from) {                   // from: a card to open on, or null for the whole game
+  if (!S.root.choices.length && (!from || from === S.root)) return say('Add a choice to card 1 first.', true);
+  const safe = v => JSON.stringify(v).replace(/</g, '\\u003c'), f = el('iframe', { title: 'Your story' });
+  const story = safe(toJSON()), at = from ? safe({ id: from.num, bridges: (from.inside || []).map(b => S.cards.get(b).num) }) : 'null';
+  f.srcdoc = JSON.parse($('player').textContent).replace('<head>', () => `<head><script>window.STORY = ${story}; window.PLAY_FROM = ${at}<\/script>`);
+  playing = { f, from, edited: false };
+  f.onload = () => {
+    f.focus();
+    f.contentWindow.PREVIEW.onchange = () => { if (!$('edit').hidden) fillEdit(); };
+    f.contentWindow.addEventListener('keydown', e => {
+      if (e.key === 'Escape') back();
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+      else if (e.key.toLowerCase() === 'e' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input')) { e.preventDefault(); tweak(true); }
+    });
+  };
+  closePop(); $('playing').prepend(f); $('playing').hidden = false;
+};
+function stop() {
+  if (!playing) return;
+  const { f, from, edited } = playing; playing = null;
+  $('edit').hidden = true; $('tweak').textContent = 'Edit'; $('tweak').setAttribute('aria-expanded', false);
+  $('playing').hidden = true; f.remove();
+  if (edited) { render(); say('Text changed while playing. Save JSON to put it in your file.'); }
+  (from ? from.el.querySelector('.here') : $('play')).focus({ preventScroll: true });
+}
+const back = () => $('edit').hidden ? stop() : tweak(false);      // Esc: close Edit first, then the game
+$('play').onclick = () => play(null);
+
+/* ---------- editing while playing ---------- */
+let editBefore = null;
+function tweak(on) {
+  const game = playing?.f.contentWindow.PREVIEW; if (!game || on !== $('edit').hidden) return;
+  game.edit(on); $('edit').hidden = !on;
+  $('tweak').textContent = on ? 'Done' : 'Edit'; $('tweak').setAttribute('aria-expanded', on);
+  if (on) { fillEdit(); if (matchMedia('(hover:hover)').matches) $('edit').querySelector('textarea').focus(); } else playing.f.focus();
+}
+const editing = () => { const id = playing.f.contentWindow.PREVIEW.where(); return id === 'opening' ? null : all().find(c => c.num === id); };
+function fillEdit() {                        // the fields for whichever screen is showing
+  const c = editing(), field = (f, value, placeholder, label, first) => el('label', {}, el('input', { value, placeholder, 'data-f': f, 'aria-label': label, className: first ? 'first' : '' }));
+  editBefore = snap();
+  const rows = c ? [el('span', { className: 'num', textContent: 'Card ' + c.num }), field('name', c.name, 'Name', 'Name', true),
+    el('textarea', { value: c.text, placeholder: 'One short line', 'data-f': 'text', 'aria-label': 'Text', title: FORMAT }), sizeEl(c.size, 'size')]
+    : [el('span', { className: 'num', textContent: 'Pre-game' }), field('title', S.title, 'Game title', 'Game title', true),
+    el('textarea', { value: S.opening, placeholder: 'Choose before the bar runs out.', 'data-f': 'opening', 'aria-label': 'Opening line', title: FORMAT }), sizeEl(S.openingSize, 'openingSize'), field('startButton', S.startButton, 'Start', 'Start button text')];
+  c?.choices.forEach((h, i) => { const r = field('label', h.label, nameOf(S.cards.get(h.to)), 'Button text for choice ' + letter(i)); r.prepend(el('span', { textContent: letter(i) })); r.dataset.i = i; rows.push(r); });
+  $('edit').classList.toggle('up', !!c && !c.choices.length);
+  $('edit').replaceChildren(...rows); $('edit').scrollTop = 0;
+}
+$('edit').addEventListener('input', e => {
+  const f = e.target.dataset.f, c = editing(), v = e.target.type === 'range' ? +e.target.value : e.target.value;
+  if (editBefore) { remember(editBefore); editBefore = null; playing.edited = true; }      // one undo step per card
+  if (f === 'label') c.choices[+e.target.closest('label').dataset.i].label = v; else (c || S)[f] = v;
+  if (e.target.type === 'range') { const row = e.target.closest('.size'); row.classList.toggle('set', !!v); row.lastChild.textContent = pct(v); }
+  if (f === 'name') c.choices.forEach((h, i) => { if (h.to === c.uid) $('edit').querySelector(`[data-i="${i}"] input`).placeholder = nameOf(c); });
+  playing.f.contentWindow.PREVIEW.update(toJSON()); autosave();
+});
+$('edit').addEventListener('click', e => { const b = e.target.closest('[data-reset]'); if (b) { const i = b.previousElementSibling; i.value = 0; i.dispatchEvent(new Event('input', { bubbles: true })); } });
+$('edit').onsubmit = e => { e.preventDefault(); tweak(false); };
+$('tweak').onclick = () => tweak($('edit').hidden);
+$('stop').onclick = stop;
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, field = e.target.matches('textarea,input:not([type=range]):not([type=checkbox])');
+  if (mod && (k === 'i' || k === 'b') && e.target.matches('#world textarea,#world .top input,#world .ch input,#edit textarea,#edit label input')) {
+    e.preventDefault();                      // wrap the selection, or leave the cursor between a fresh pair
+    const t = e.target, m = k === 'i' ? '_' : '**', a = t.selectionStart, z = t.selectionEnd;
+    document.execCommand('insertText', false, m + t.value.slice(a, z) + m); t.setSelectionRange(a + m.length, z + m.length); return;
+  }
+  if (playing) { if (e.key === 'Escape') back(); else if (mod && k === 's') { e.preventDefault(); save(); } return; }
+  if (mod && k === 's') { e.preventDefault(); save(); }
+  else if (mod && k === 'z' && !e.shiftKey && !(field && typed) && e.target.id !== 'find') { e.preventDefault(); undo(); }
+  else if (k === 'f' && !mod && !field) fit();
+});
+
+/* ---------- start ---------- */
+blank();
+try { const s = localStorage.getItem(AUTOSAVE); if (s) fromJSON(JSON.parse(s)); } catch {}
+try { const h = JSON.parse(localStorage.getItem(AUTOSAVE + ':undo')); if (Array.isArray(h)) undoStack = h.filter(x => typeof x === 'string'); } catch {}
+render(); home();
+document.fonts?.ready.then(() => { layout(); wire(); home(); });
+</script>
+</body>
+</html>

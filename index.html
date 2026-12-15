@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive fiction</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><style>circle{fill:%23111}@media(prefers-color-scheme:dark){circle{fill:%23fff}}</style><circle cx='32' cy='32' r='30'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d7141a;--ink:#111;--mute:#6b6b6b;--bar:5vh;--gap:12px;color-scheme:light}
+@supports(height:1dvh){:root{--bar:5dvh}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:#fff;color:var(--ink);font-family:Roboto,Arial,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+
+/* ---- timer bar: the white name sits on it and goes as it drains ---- */
+#bar{position:relative;flex:none;height:var(--bar);overflow:hidden}
+#fill{position:absolute;inset:0;background:#000;transform-origin:0 50%;will-change:transform}
+#bar .name{position:absolute;inset:0;margin:0;padding:0 16px;color:#fff;font-weight:900;font-size:calc(var(--bar)*.92);line-height:calc(var(--bar)*.9);white-space:nowrap}
+
+/* ---- question ---- */
+.game{flex:1;min-height:0;display:flex;flex-direction:column}
+.ghost{pointer-events:none}
+.game.ghost{position:fixed;margin:0}
+.stage{flex:1;min-height:0;margin:20px 16px;display:flex;align-items:center}
+.line{margin:0;font-weight:900;line-height:1.04;letter-spacing:-.02em;white-space:pre-line;text-wrap:balance}
+.choices{flex:none;display:grid;gap:var(--gap);padding:0 16px;max-height:64%;overflow:auto}
+.choice{position:relative;min-width:0;background:#fff;border:4px solid var(--ink);border-radius:0;padding:8px 14px;font-weight:700;line-height:1.1;overflow:hidden}
+.snap{overflow-wrap:anywhere}
+.choice:active,.choice.hit{background:var(--red);border-color:var(--red);color:#fff}
+kbd{display:none}
+@media(hover:hover){
+  .choice:hover{background:var(--red);border-color:var(--red);color:#fff}
+  kbd{display:block;position:absolute;left:10px;top:8px;font:700 15px/1 Roboto,Arial,sans-serif;color:var(--red)}
+  .choice:hover kbd,.choice:active kbd,.choice.hit kbd{color:#fff}
+}
+
+/* Story text: a column in the centre of the screen, text left-aligned inside it. Both sizes are a share of the
+   screen's width, so it breaks and looks the same on every screen. --size is the editor's font size (1 = normal);
+   bigger text gets a wider column, up to the whole screen. */
+:root{--col:50vw;--txt:6.9vw}
+@media(max-width:899px),(orientation:portrait){:root{--col:80vw;--txt:11vw}}
+.stage{justify-content:center}
+.line,#why{width:min(100%,calc(var(--col)*max(1,var(--size,1))));text-align:left}
+.line{font-size:max(10px,calc(var(--txt)*var(--size,1)))}
+/* _italic_  **bold**  ~~struck~~ : story text is already Roboto's heaviest weight, so there bold is red */
+b{font-weight:900}
+.line b{color:var(--red)}
+s{text-decoration-thickness:.09em}
+
+/* ---- DEAD / ALIVE ---- */
+#end{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 16px 0}
+#word{flex:1;min-height:0;margin:0;display:flex;flex-direction:column;gap:2.5vh}
+#word svg{display:block;flex:1;min-height:0;width:100%}
+#word text{font-family:Roboto,Arial,sans-serif;font-weight:900;font-size:200px;fill:currentColor}
+#why{margin:2.5vh auto 0;font-weight:700;font-size:max(10px,calc(clamp(20px,3.6vh,40px)*var(--size,1)));line-height:1.15;white-space:pre-line}
+#why:empty{display:none}
+#again{display:flex;flex-wrap:wrap;gap:var(--gap);margin-top:2.5vh;opacity:0;pointer-events:none;transition:opacity .15s}
+#again.on{opacity:1;pointer-events:auto}
+#again button{position:relative;flex:1 1 260px;min-height:max(64px,12vh);border:0;border-radius:0;padding:8px 16px;font-weight:900;font-size:clamp(22px,4.4vh,44px);line-height:1.1}
+body.dead{background:var(--red);color:#fff}
+body.dead #again button{background:#fff;color:var(--red)}
+body.dead #again button.slow{background:none;color:#fff;box-shadow:inset 0 0 0 4px #fff}
+body.win #again button{background:var(--ink);color:#fff}
+body.dead :focus-visible{outline-color:#fff}
+
+/* ---- dev settings ---- */
+#dev{position:relative;flex:none;padding:0 16px;font-size:13px}
+#dev summary{display:inline-block;padding:9px 0 10px;cursor:pointer;color:var(--mute);list-style:none}
+#dev summary::-webkit-details-marker{display:none}
+#dev summary::after{content:" ▴"}
+#dev[open] summary::after{content:" ▾"}
+body.dead #dev summary{color:#fff}
+#panel{position:absolute;left:16px;bottom:100%;width:min(340px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:14px;display:grid;gap:10px;z-index:5}
+@media(min-width:900px) and (orientation:landscape){#dev.aside #panel{left:auto;right:16px}}      /* Play here: keep the story text in view */
+#panel label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#panel input[type=number]{width:88px;font:500 16px Roboto,Arial,sans-serif;padding:5px 6px;border:1px solid #999;border-radius:0}
+#panel p{margin:0;color:var(--mute);line-height:1.4}
+#panel p b{color:var(--ink)}
+#panel .row{display:flex;gap:8px;flex-wrap:wrap}
+#panel button,#panel .file{font-weight:500;background:#fff;border:1px solid var(--ink);padding:7px 10px;cursor:pointer}
+#panel button:hover,#panel .file:hover{background:var(--red);border-color:var(--red);color:#fff}
+#panel .file{display:inline-block}
+#panel .file input{position:absolute;opacity:0;width:1px;height:1px}
+#panel .file:focus-within{outline:3px solid var(--red)}
+</style>
+</head>
+<body>
+
+<div id="bar"><div id="fill"></div><h1 id="name" class="name"></h1></div>
+
+<main id="game" class="game">
+  <div id="stage" class="stage"><p id="line" class="line" aria-live="assertive"></p></div>
+  <div id="choices" class="choices"></div>
+</main>
+
+<main id="end" hidden>
+  <h1 id="word"></h1>
+  <p id="why"></p>
+  <div id="again"></div>
+</main>
+
+<details id="dev">
+  <summary>dev settings</summary>
+  <div id="panel">
+    <label>Seconds lost per reincarnation <input id="d-step" type="number" min="0" max="5" step="0.01" inputmode="decimal"></label>
+    <label>Fastest a timer can get (s) <input id="d-min" type="number" min="0.1" max="10" step="0.1" inputmode="decimal"></label>
+    <label>Reincarnations left <input id="d-left" type="number" min="0" step="1" inputmode="numeric"></label>
+    <p id="d-read"></p>
+    <div class="row">
+      <button type="button" id="d-reset">Reset all</button>
+      <label class="file">Load play-file<input id="d-file" type="file" accept=".json,application/json"></label>
+    </div>
+    <p>The timer pauses while this is open. Close it to carry on. Changes stay in this browser. To set them for everyone, put the numbers in the editor and save.</p>
+  </div>
+</details>
+
+<script>
+const SHOW_DEV = true;          // set to false to hide "dev settings" from visitors
+const STORY_FILE = 'story.json';
+const FADE = 150;                // ms, one question fading into the next
+
+const $ = id => document.getElementById(id);
+const previewing = !!window.STORY;      // set when the editor's Play button runs this page with a story already in it
+
+/* ---------- storage (namespaced: all lookbothways.github.io sites share one localStorage) ---------- */
+const PREFIX = 'rapidfiction:' + (previewing ? 'preview:' : location.pathname.replace(/[^/]*$/, ''));
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(PREFIX + k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch {} },
+  del(k) { delete mem[k]; try { localStorage.removeItem(PREFIX + k); } catch {} }
+};
+
+/* ---------- state ---------- */
+let story, cards, source = '';
+let cur = null;                 // card on screen, or null
+let screen = 'start';           // start | play | dead | win
+let max = 100, left = 100, step = 0.04, floor = 0.5;
+let ignoreUntil = 0;            // stops a stray double-tap answering the next question
+
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const num = (v, d) => { const n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v); return Number.isFinite(n) ? n : d; };
+
+function useStory(data, from) {
+  if (!data || !Array.isArray(data.cards) || !data.cards.length) throw Error('This play-file has no cards in it.');
+  const map = new Map(data.cards.map(c => [String(c.id), c]));
+  for (const c of data.cards) for (const ch of c.choices || [])
+    if (!map.has(String(ch.to))) throw Error(`Card ${c.id} has a choice going to ${ch.to}, which doesn't exist.`);
+  for (const c of data.cards) if (c.bridge != null && !map.has(String(c.bridge))) throw Error(`Card ${c.id} has a bridge to ${c.bridge}, which doesn't exist.`);
+  const start = String(data.start ?? data.cards[0].id);
+  if (!map.has(start)) throw Error(`The start card, ${start}, doesn't exist.`);
+  story = { ...data, start }; cards = map; source = from;
+  document.title = rich(data.title || 'Untitled').textContent;
+  readSettings();
+}
+function readSettings() {
+  max = Math.max(1, Math.round(num(story.reincarnations, 100)));
+  step = Math.max(0, num(store.get('step', null) ?? story.speedUp, 0.04));
+  floor = Math.max(0.1, num(store.get('min', null) ?? story.minTime, 0.5));
+  left = clamp(Math.round(num(store.get('left', max), max)), 0, max);
+}
+/* Fresh-start time, minus 1/25s (by default) for every reincarnation used */
+function timeFor(card) {
+  const fresh = Math.max(0.1, num(card.time, 5));
+  return Math.min(fresh, Math.max(floor, fresh - (max - left) * step));
+}
+
+/* Text size: the story's master size (%) times the card's slider, -50 to 50, which is 80% smaller to 80% bigger */
+const sizeOf = slider => clamp(num(story.fontSize, 100), 10, 500) / 100 * (1 + clamp(num(slider, 0), -50, 50) * .016);
+
+/* ---------- timers ----------
+   Normally one: the card on screen. A card with a bridge starts a timer that keeps running from card to
+   card until the player reaches the far side; cards in between don't use their own times. If bridges
+   overlap they all run, and the bar shows whichever will kill you first.
+   On a card with pause set nothing runs: the bar stays where it is, bridges included. */
+let timers = [];                // {from, to (null = this card only), total, left} in ms
+const clock = { at: 0, raf: 0, on: false };
+const drawBar = f => { $('fill').style.transform = `scaleX(${Math.min(1, Math.max(0, f))})`; };
+const urgent = () => timers.reduce((a, b) => b.left < a.left ? b : a);
+const level = () => timers.length ? urgent().left / urgent().total : 1;
+function enter(id) {
+  const c = cards.get(id), bridge = c.bridge != null && String(c.bridge) !== id ? String(c.bridge) : null;
+  timers = timers.filter(t => t.to && t.to !== id);
+  const starts = bridge && !timers.some(t => t.from === id);     // looping back to the start doesn't refill it
+  if (starts || !(timers.length || c.pause)) { const total = timeFor(c) * 1000; timers.push({ from: id, to: bridge, total, left: total + FADE }); }
+}
+function settle() { const now = performance.now(); for (const t of timers) t.left -= now - clock.at; clock.at = now; }
+function resume() {
+  if (clock.on || screen !== 'play' || cur.pause || $('dev').open || document.hidden) return;
+  clock.on = true; clock.at = performance.now(); tick();
+}
+function stopTimer() { if (!clock.on) return; settle(); clock.on = false; cancelAnimationFrame(clock.raf); }
+function tick() {
+  settle();
+  const t = urgent();
+  if (t.left <= 0) return end('dead', '');
+  drawBar(t.left / t.total); clock.raf = requestAnimationFrame(tick);
+}
+
+/* ---------- formatting ----------
+   _italic_ or *italic*, **bold** or __bold__, ~~struck~~. A backslash keeps the next mark as typed.
+   Builds nodes, never HTML, so nothing in a story can inject markup. */
+const MARKS = [['**', 'b'], ['__', 'b'], ['~~', 's'], ['_', 'i'], ['*', 'i']];
+const isWord = c => !!c && /[\p{L}\p{N}]/u.test(c);
+function closing(t, m, from) {               // where this mark ends, or -1
+  if (!t[from] || /\s/.test(t[from])) return -1;
+  if (m[0] === '_' && isWord(t[from - m.length - 1])) return -1;          // snake_case stays as it is
+  for (let e = t.indexOf(m, from + 1); e > 0; e = t.indexOf(m, e + 1)) {
+    if (m.length === 1 && t[e + 1] === m) { e++; continue; }               // a double mark inside a single one
+    while (m.length === 2 && t[e + 2] === m[0]) e++;
+    if (/\s/.test(t[e - 1]) || t[e - 1] === '\\' || (m[0] === '_' && isWord(t[e + m.length]))) continue;
+    return e;
+  }
+  return -1;
+}
+function rich(t) {
+  const out = document.createDocumentFragment(); let plain = '', i = 0; t = String(t);
+  const flush = () => { if (plain) out.append(plain); plain = ''; };
+  while (i < t.length) {
+    if (t[i] === '\\' && t[i + 1] && '\\_*~'.includes(t[i + 1])) { plain += t[i + 1]; i += 2; continue; }
+    const mark = MARKS.find(([m]) => t.startsWith(m, i));
+    if (!mark) { plain += t[i++]; continue; }
+    let run = 1; while (t[i + run] === t[i]) run++;
+    const [m, tag] = mark, e = run > 3 ? -1 : closing(t, m, i + m.length);  // ____ is a blank to fill in
+    if (e < 0) { plain += t.substr(i, run); i += run; continue; }
+    flush(); const n = document.createElement(tag); n.append(rich(t.slice(i + m.length, e))); out.append(n); i = e + m.length;
+  }
+  flush(); return out;
+}
+
+/* ---------- screens ---------- */
+function setScreen(s) {
+  screen = s;
+  document.body.className = s;
+  const ended = s === 'dead' || s === 'win';
+  $('end').hidden = !ended; $('game').hidden = $('bar').hidden = ended;
+}
+function ghosts() {              // a copy of the outgoing question, to fade out over the new one
+  document.querySelectorAll('.ghost').forEach(g => g.remove());
+  if ($('game').hidden || !$('line').textContent) return [];
+  return ['name', 'game'].map(id => {
+    const el = $(id), g = el.cloneNode(true), r = el.getBoundingClientRect();
+    g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); g.querySelectorAll('[aria-live]').forEach(n => n.removeAttribute('aria-live'));
+    g.classList.add('ghost'); g.inert = true; g.setAttribute('aria-hidden', 'true');
+    if (id === 'game') Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    return [el, g];
+  });
+}
+function keyHint(key) { const k = document.createElement('kbd'); k.textContent = key; k.setAttribute('aria-hidden', 'true'); return k; }
+function ask(name, text, options, size = 1) {
+  const old = ghosts();
+  $('line').style.setProperty('--size', size);
+  $('name').replaceChildren(rich(name)); $('line').replaceChildren(rich(text));
+  $('choices').replaceChildren(...options.map((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'choice'; b.onclick = () => o.go(b);
+    if (options.length > 1 && i < 9) b.append(keyHint(i + 1));
+    const s = document.createElement('span'); s.append(rich(o.label)); b.append(s);
+    return b;
+  }));
+  fitAll();
+  for (const [el, g] of old) { el.after(g); g.animate([{ opacity: 1 }, { opacity: 0 }], FADE).onfinish = () => g.remove(); }
+  for (const id of ['name', 'game']) $(id).animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+}
+function showStart() {
+  stopTimer(); timers = []; cur = null; setScreen('start'); drawBar(1);
+  ask(story.title || 'Untitled', story.opening || 'Choose before the bar runs out.', [{ label: story.startButton || 'Start', go: begin }], sizeOf(story.openingSize));
+  readout();
+}
+function begin() { stopTimer(); timers = []; show(story.start); }
+/* The editor's "Play here": straight to one card, dev settings open so nothing moves until they're closed.
+   Any bridge that always covers the card is already running, from full. */
+function playFrom({ id, bridges }) {
+  if (SHOW_DEV) { $('dev').open = true; $('dev').classList.add('aside'); }
+  stopTimer();
+  timers = bridges.map(b => { const c = cards.get(b), total = timeFor(c) * 1000; return { from: b, to: String(c.bridge), total, left: total + FADE }; });
+  show(id);
+}
+function show(id) {
+  const c = cards.get(id = String(id));
+  stopTimer(); cur = c;
+  if (!(c.choices || []).length) return end(c.ending === 'win' ? 'win' : 'dead', c.text || '', sizeOf(c.size));
+  setScreen('play');
+  ask(c.name || '', c.text || '', c.choices.map(ch => ({ label: ch.label || cards.get(String(ch.to)).name || '…', go: b => choose(ch.to, b) })), sizeOf(c.size));
+  enter(id); drawBar(level());
+  ignoreUntil = performance.now() + FADE;
+  resume();
+  readout();
+}
+function choose(to, button) {
+  if (screen !== 'play' || performance.now() < ignoreUntil) return;
+  if (clock.on) { settle(); if (urgent().left <= 0) return; }      // too late: the next tick kills you
+  button.classList.add('hit');
+  show(to);
+}
+function end(kind, text, size = 1) {
+  stopTimer(); timers = []; setScreen(kind);
+  document.querySelectorAll('.ghost').forEach(g => g.remove());
+  $('why').replaceChildren(rich(text)); $('why').style.setProperty('--size', size);
+  const btns = [];
+  if (kind === 'win') btns.push(['Play again', '', begin]);
+  else {
+    btns.push(['Reincarnate Me!', '', reincarnate]);
+    // From the last reincarnation onwards, offer the way back to normal speed.
+    if (left <= 1) btns.push([`${max} deaths. Reset to normal speed`, 'slow', resetSpeed]);
+  }
+  const box = $('again');
+  box.classList.remove('on');
+  box.replaceChildren(...btns.map(([t, cls, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.onclick = fn; if (fn === reincarnate) b.prepend(keyHint('R')); return b; }));
+  drawWord();
+  // Short delay so frantic tapping doesn't skip straight past the screen.
+  clearTimeout(end.t);
+  end.t = setTimeout(() => { box.classList.add('on'); if (!$('dev').open) box.firstChild.focus({ preventScroll: true, focusVisible: false }); }, 500);
+  readout();
+}
+function ready() { return $('again').classList.contains('on'); }
+function reincarnate() { if (!ready()) return; left = Math.max(0, left - 1); store.set('left', left); begin(); }
+function resetSpeed() { if (!ready()) return; left = max; store.set('left', left); begin(); }
+
+/* ---------- type that fits ---------- */
+function largest(lo, hi, ok) { while (lo < hi) { const m = Math.ceil((lo + hi) / 2); if (ok(m)) lo = m; else hi = m - 1; } return lo; }
+function fitAll() {
+  const vw = innerWidth, vh = innerHeight, wide = vw > vh;
+  // name: exactly the bar's height, unless it's too long for the screen
+  const name = $('name'), barH = $('bar').clientHeight;
+  name.style.fontSize = '';
+  if (name.scrollWidth > name.clientWidth) name.style.fontSize = largest(8, Math.ceil(barH), s => { name.style.fontSize = s + 'px'; return name.scrollWidth <= name.clientWidth; }) + 'px';
+  // choices: big, in one row on wide screens, stacked on phones
+  const box = $('choices'), btns = [...box.children], n = btns.length;
+  const cols = wide ? (n <= 4 ? n : Math.ceil(n / 2)) : (n <= 4 ? 1 : 2);
+  const rows = Math.ceil(n / cols);
+  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  const bh = clamp(wide ? vh * (rows > 1 ? .18 : .28) : Math.min(vh * .15, (vh * .5 - 12 * (rows - 1)) / rows), 56, 260);
+  box.style.gridAutoRows = bh + 'px';
+  btns.forEach((b, i) => b.style.gridColumn = i === n - 1 && n % cols && cols === 2 ? 'span 2' : '');
+  if (n) {
+    box.classList.remove('snap');
+    const s = largest(14, Math.round(Math.min(bh * .42, vh * .075)), px => { box.style.fontSize = px + 'px'; return btns.every(b => { const t = b.lastChild; return b.scrollWidth <= b.clientWidth && t.offsetHeight <= b.clientHeight - 12; }); });
+    box.style.fontSize = s + 'px';
+    if (btns.some(b => b.scrollWidth > b.clientWidth)) box.classList.add('snap');   // only if a word can't fit at any size
+  }
+  // the line: its size is set in the CSS, as a share of the screen. Only text too long for the space gets shrunk.
+  const line = $('line'), st = $('stage'), fits = () => line.scrollWidth <= line.clientWidth && line.offsetHeight <= st.clientHeight;
+  line.classList.remove('snap'); line.style.fontSize = '';
+  if (!fits()) line.style.fontSize = largest(6, Math.floor(parseFloat(getComputedStyle(line).fontSize)), px => { line.style.fontSize = px + 'px'; return fits(); }) + 'px';
+  if (line.scrollWidth > line.clientWidth) line.classList.add('snap');
+}
+/* DEAD, stretched to fill the space; split over two lines on tall screens */
+function drawWord() {
+  const why = $('why'), fits = () => why.offsetHeight <= $('end').clientHeight * .4 && why.scrollWidth <= why.clientWidth;
+  why.style.fontSize = '';                 // the line under it can be big, but never takes over the page
+  if (!fits()) why.style.fontSize = largest(6, Math.floor(parseFloat(getComputedStyle(why).fontSize)), px => { why.style.fontSize = px + 'px'; return fits(); }) + 'px';
+  const el = $('word'), word = screen === 'win' ? 'ALIVE' : 'DEAD';
+  const lines = el.clientHeight > el.clientWidth * .8 ? [word.slice(0, 2), word.slice(2)] : [word];
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '900 200px Roboto, Arial, sans-serif';
+  el.setAttribute('aria-label', word);
+  el.innerHTML = lines.map(t => {
+    const m = ctx.measureText(t), l = m.actualBoundingBoxLeft, a = m.actualBoundingBoxAscent;
+    return `<svg aria-hidden="true" preserveAspectRatio="none" viewBox="${-l} ${-a} ${l + m.actualBoundingBoxRight} ${a + m.actualBoundingBoxDescent}"><text x="0" y="0">${t}</text></svg>`;
+  }).join('');
+}
+function refit() { if (screen === 'dead' || screen === 'win') drawWord(); else fitAll(); }
+addEventListener('resize', refit);
+
+/* ---------- dev settings ---------- */
+function readout() {
+  const a = document.activeElement;
+  if (a !== $('d-step')) $('d-step').value = +step.toFixed(4);
+  if (a !== $('d-min')) $('d-min').value = +floor.toFixed(3);
+  if (a !== $('d-left')) $('d-left').value = left;
+  $('d-left').max = max;
+  if (!story) return;
+  const t = timers.length ? urgent() : null, c = cards.get(t ? t.from : story.start), f = n => +n.toFixed(2) + 's';
+  if (screen === 'play' && cur.pause && !t) { $('d-read').textContent = `Card ${cur.id} is paused, so it has no timer. Story: ${source}.`; return; }
+  const b = document.createElement('b'); b.textContent = `${f(num(c.time, 5))} → ${f(timeFor(c))}`;
+  $('d-read').replaceChildren(t && t.to ? `Bridge ${t.from} → ${t.to} timer: ` : `Card ${c.id} timer: `, b, ` after ${max - left} death${max - left === 1 ? '' : 's'}. Story: ${source}.`);
+}
+$('d-step').oninput = e => { const n = num(e.target.value, NaN); if (n >= 0) { step = n; store.set('step', n); readout(); } };
+$('d-min').oninput = e => { const n = num(e.target.value, NaN); if (n >= .1) { floor = n; store.set('min', n); readout(); } };
+$('d-left').oninput = e => { const n = num(e.target.value, NaN); if (n >= 0) { left = clamp(Math.round(n), 0, max); store.set('left', left); readout(); } };
+for (const id of ['d-step', 'd-min', 'd-left']) $(id).onblur = () => setTimeout(readout);
+$('d-reset').onclick = () => { ['step', 'min', 'left'].forEach(store.del); readSettings(); readout(); };
+$('d-file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { useStory(JSON.parse(await f.text()), f.name); $('dev').open = false; showStart(); } catch (err) {
+    const why = `Couldn't load ${f.name}. ${err instanceof SyntaxError ? "It isn't valid JSON." : err.message}`;
+    if (story) $('d-read').textContent = why; else problem(why);
+  }
+};
+$('dev').ontoggle = () => { if ($('dev').open) stopTimer(); else if (screen === 'play') restartCard(); };
+/* Closing the panel refills the bar, so new numbers apply at once */
+function restartCard() { for (const t of timers) t.left = t.total = timeFor(cards.get(t.from)) * 1000; drawBar(level()); resume(); readout(); }
+$('dev').hidden = !SHOW_DEV;
+
+document.addEventListener('visibilitychange', () => document.hidden ? stopTimer() : resume());
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('#dev')) return;
+  if (screen === 'dead' && e.key.toLowerCase() === 'r') reincarnate();
+  if (screen === 'play' && e.key >= '1' && e.key <= '9') $('choices').children[e.key - 1]?.click();
+});
+
+/* ---------- load the story ---------- */
+/* No story to play: say why, and offer to pick the file by hand */
+function problem(why) {
+  setScreen('start'); drawBar(1);
+  ask('No story', why, [{ label: `Choose ${STORY_FILE}`, go: () => $('d-file').click() }]);
+}
+async function load() {
+  if (previewing) { ['left', 'step', 'min'].forEach(store.del); return useStory(window.STORY, 'from the editor'); }
+  let res;
+  try { res = await fetch(STORY_FILE, { cache: 'no-cache' }); } catch {
+    throw Error(location.protocol === 'file:' ? `This page was opened from disk, and browsers won't let it read ${STORY_FILE} from there.` : `Couldn't reach ${STORY_FILE}. Check the connection and reload.`);
+  }
+  if (!res.ok) throw Error(res.status === 404 ? `There's no ${STORY_FILE} in the same folder as this page.` : `Couldn't load ${STORY_FILE} (error ${res.status}).`);
+  let data; try { data = await res.json(); } catch { throw Error(`${STORY_FILE} isn't valid JSON.`); }
+  useStory(data, STORY_FILE);
+}
+(async () => {
+  const fonts = list => document.fonts ? Promise.all(list.map(w => document.fonts.load(w + ' 40px Roboto'))).catch(() => {}) : 0;
+  let font = fonts(['700', '900']), failed = ''; try { await load(); } catch (e) { failed = e.message; }
+  if (story && /[_*]/.test(JSON.stringify(story))) font = Promise.all([font, fonts(['italic 700', 'italic 900'])]);
+  await Promise.race([font, new Promise(r => setTimeout(r, 1500))]);
+  if (failed) problem(failed); else if (window.PLAY_FROM) playFrom(window.PLAY_FROM); else showStart();
+  document.fonts?.ready.then(refit);
+})();
+</script>
+</body>
+</html>
