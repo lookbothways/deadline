@@ -11,26 +11,32 @@
 <style>
 :root{--red:#d7141a;--ink:#111;--mute:#6b6b6b;--bar:5vh;--gap:12px;color-scheme:light}
 @supports(height:1dvh){:root{--bar:5dvh}}
+/* --paper and --text are the page's two colours; --block is the timer bar. A card with invert set swaps them. */
+body{--paper:#fff;--text:var(--ink);--block:#000}
+body[data-invert]{--paper:#000;--text:#fff;--block:#808080;--mute:#a3a3a3}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:#fff;color:var(--ink);font-family:Roboto,Arial,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:var(--text);font-family:Roboto,Arial,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :focus-visible{outline:4px solid var(--red);outline-offset:3px}
 
 /* ---- timer bar: the white name sits on it and goes as it drains ---- */
 #bar{position:relative;flex:none;height:var(--bar);overflow:hidden}
-#fill{position:absolute;inset:0;background:#000;transform-origin:0 50%;will-change:transform}
-#bar .name{position:absolute;inset:0;margin:0;padding:0 16px;color:#fff;font-weight:900;font-size:calc(var(--bar)*.92);line-height:calc(var(--bar)*.9);white-space:nowrap}
+body,#fill{transition:background-color var(--fade,0ms) linear,opacity var(--fade,0ms) linear}        /* only while one question fades into the next */
+body[data-auto] #fill{opacity:0}                                       /* auto cards: no bar and no name, just the text */
+body[data-auto] #name{visibility:hidden}
+#fill{position:absolute;inset:0;background:var(--block);transform-origin:0 50%;will-change:transform}
+#bar .name{position:absolute;inset:0;margin:0;padding:0 16px;color:var(--paper);font-weight:900;font-size:calc(var(--bar)*.92);line-height:calc(var(--bar)*.9);white-space:nowrap}
 
 /* ---- question ---- */
 .game{flex:1;min-height:0;display:flex;flex-direction:column}
 .ghost{pointer-events:none}
-.game.ghost{position:fixed;margin:0}
+.game.ghost{position:fixed;margin:0;color:var(--text)}
 .stage{flex:1;min-height:0;margin:20px 16px;display:flex;align-items:center}
 .line{margin:0;font-weight:900;line-height:1.04;letter-spacing:-.02em;white-space:pre-line;text-wrap:balance}
 .choices{flex:none;display:grid;gap:var(--gap);padding:0 16px;max-height:64%;overflow:auto}
-.choice{position:relative;min-width:0;background:#fff;border:4px solid var(--ink);border-radius:0;padding:8px 14px;font-weight:700;line-height:1.1;overflow:hidden}
+.choice{position:relative;min-width:0;background:var(--paper);border:4px solid var(--text);border-radius:0;padding:8px 14px;font-weight:700;line-height:1.1;overflow:hidden}
 .snap{overflow-wrap:anywhere}
 .choice:active,.choice.hit{background:var(--red);border-color:var(--red);color:#fff}
 kbd{display:none}
@@ -63,11 +69,16 @@ s{text-decoration-thickness:.09em}
 #again{display:flex;flex-wrap:wrap;gap:var(--gap);margin-top:2.5vh;opacity:0;pointer-events:none;transition:opacity .15s}
 #again.on{opacity:1;pointer-events:auto}
 #again button{position:relative;flex:1 1 260px;min-height:max(64px,12vh);border:0;border-radius:0;padding:8px 16px;font-weight:900;font-size:clamp(22px,4.4vh,44px);line-height:1.1}
-body.dead{background:var(--red);color:#fff}
-body.dead #again button{background:#fff;color:var(--red)}
-body.dead #again button.slow{background:none;color:#fff;box-shadow:inset 0 0 0 4px #fff}
-body.win #again button{background:var(--ink);color:#fff}
-body.dead :focus-visible{outline-color:#fff}
+/* ALIVE button: time | reincarnations | play again? On phones each part gets its own line instead of a | */
+#again .tally{font-size:clamp(18px,min(4.4vh,5.4vw),44px)}
+.tally span{display:inline-block}
+@media(orientation:portrait){.tally span{display:block}.tally .bar{display:none}}
+body.dead:not([data-invert]){background:var(--red);color:#fff}
+body.dead:not([data-invert]) #again button{background:#fff;color:var(--red)}
+body[data-invert] #why b{color:var(--red)}
+body.dead #again button.slow.slow{background:none;color:#fff;box-shadow:inset 0 0 0 4px #fff}
+body.win #again button,body.dead[data-invert] #again button{background:var(--text);color:var(--paper)}
+body.dead:not([data-invert]) :focus-visible{outline-color:#fff}
 
 /* ---- dev settings ---- */
 #dev{position:relative;flex:none;padding:0 16px;font-size:13px}
@@ -75,8 +86,8 @@ body.dead :focus-visible{outline-color:#fff}
 #dev summary::-webkit-details-marker{display:none}
 #dev summary::after{content:" ▴"}
 #dev[open] summary::after{content:" ▾"}
-body.dead #dev summary{color:#fff}
-#panel{position:absolute;left:16px;bottom:100%;width:min(340px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:14px;display:grid;gap:10px;z-index:5}
+body.dead:not([data-invert]) #dev summary{color:#fff}
+#panel{--mute:#6b6b6b;position:absolute;left:16px;bottom:100%;width:min(340px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:14px;display:grid;gap:10px;z-index:5}
 @media(min-width:900px) and (orientation:landscape){#dev.aside #panel{left:auto;right:16px}}      /* Play here: keep the story text in view */
 #panel label{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #panel input[type=number]{width:88px;font:500 16px Roboto,Arial,sans-serif;padding:5px 6px;border:1px solid #999;border-radius:0}
@@ -178,28 +189,36 @@ const sizeOf = slider => clamp(num(story.fontSize, 100), 10, 500) / 100 * (1 + c
    Normally one: the card on screen. A card with a bridge starts a timer that keeps running from card to
    card until the player reaches the far side; cards in between don't use their own times. If bridges
    overlap they all run, and the bar shows whichever will kill you first.
-   On a card with pause set nothing runs: the bar stays where it is, bridges included. */
+   On a card with pause set nothing runs: the bar stays where it is, bridges included.
+   An auto card has no button and shows no bar: when its own time is up the story moves on. Inside a bridge it
+   still does, and the bridge keeps running out of sight, so it can still kill. */
+const isAuto = c => c.auto === true && (c.choices || []).length === 1 && !c.pause && c.bridge == null;
+let frozen = false, fallen = [];         // stopped by the editor's Edit button; the timers that ran out last
 let timers = [];                // {from, to (null = this card only), total, left} in ms
 const clock = { at: 0, raf: 0, on: false };
 const drawBar = f => { $('fill').style.transform = `scaleX(${Math.min(1, Math.max(0, f))})`; };
-const urgent = () => timers.reduce((a, b) => b.left < a.left ? b : a);
+const deadly = () => timers.filter(t => !t.auto);
+const urgent = () => (deadly().length ? deadly() : timers).reduce((a, b) => b.left < a.left ? b : a);
 const level = () => timers.length ? urgent().left / urgent().total : 1;
 function enter(id) {
   const c = cards.get(id), bridge = c.bridge != null && String(c.bridge) !== id ? String(c.bridge) : null;
   timers = timers.filter(t => t.to && t.to !== id);
   const starts = bridge && !timers.some(t => t.from === id);     // looping back to the start doesn't refill it
-  if (starts || !(timers.length || c.pause)) { const total = timeFor(c) * 1000; timers.push({ from: id, to: bridge, total, left: total + FADE }); }
+  if (starts || !(timers.length || c.pause)) { const total = timeFor(c) * 1000; timers.push({ from: id, to: bridge, auto: isAuto(c), total, left: total + FADE }); }
+  else if (isAuto(c)) { const total = timeFor(c) * 1000; timers.push({ from: id, to: null, auto: true, total, left: total + FADE }); }
 }
 function settle() { const now = performance.now(); for (const t of timers) t.left -= now - clock.at; clock.at = now; }
 function resume() {
-  if (clock.on || screen !== 'play' || cur.pause || $('dev').open || document.hidden) return;
+  if (clock.on || screen !== 'play' || cur.pause || frozen || $('dev').open || document.hidden) return;
   clock.on = true; clock.at = performance.now(); tick();
 }
 function stopTimer() { if (!clock.on) return; settle(); clock.on = false; cancelAnimationFrame(clock.raf); }
 function tick() {
   settle();
   const t = urgent();
-  if (t.left <= 0) return end('dead', '');
+  const next = timers.find(a => a.auto);
+  if (next && next.left <= 0 && (t === next || next.left < t.left)) return show(cur.choices[0].to);
+  if (t.left <= 0) { fallen = timers; return end('dead', ''); }
   drawBar(t.left / t.total); clock.raf = requestAnimationFrame(tick);
 }
 
@@ -234,18 +253,39 @@ function rich(t) {
   flush(); return out;
 }
 
+/* ---------- the hidden clock ----------
+   Runs from Start to ALIVE, through every death and paused card. Stops only when the whole game is stopped:
+   tab hidden, dev settings open, or the editor's Edit panel open. */
+const run = { ms: 0, at: 0, on: false, live: false, deaths: 0 };
+function syncRun() {
+  const now = performance.now(); if (run.on) run.ms += now - run.at;
+  run.at = now; run.on = run.live && !document.hidden && !$('dev').open && !frozen;
+}
+function newRun() { Object.assign(run, { ms: 0, on: false, live: true, deaths: 0 }); syncRun(); }
+function tally() {                           // what the ALIVE button says; also remembers this time for next time
+  const t = Math.round(run.ms / 100) / 10, was = store.get('time', null), n = run.deaths, sec = v => v.toFixed(1) + 'sec';
+  store.set('time', t);
+  const than = was === null ? '' : t === was ? ' same as before' : ` ${sec(Math.abs(t - was))} ${t < was ? 'better' : 'worse'}`;
+  return [sec(t) + than, `${n} Reincarnation${n === 1 ? '' : 's'}`, 'Play again?'];
+}
+
 /* ---------- screens ---------- */
 function setScreen(s) {
   screen = s;
-  document.body.className = s;
   const ended = s === 'dead' || s === 'win';
+  if (ended) document.body.style.setProperty('--fade', '0ms');        // DEAD and ALIVE cut straight in
+  document.body.className = s;
   $('end').hidden = !ended; $('game').hidden = $('bar').hidden = ended;
 }
+const setLook = (invert, auto) => { document.body.toggleAttribute('data-invert', invert === true); document.body.toggleAttribute('data-auto', auto === true); };
 function ghosts() {              // a copy of the outgoing question, to fade out over the new one
   document.querySelectorAll('.ghost').forEach(g => g.remove());
   if ($('game').hidden || !$('line').textContent) return [];
+  const now = getComputedStyle(document.body), was = ['--paper', '--text'].map(v => [v, now.getPropertyValue(v)]);
   return ['name', 'game'].map(id => {
     const el = $(id), g = el.cloneNode(true), r = el.getBoundingClientRect();
+    was.forEach(([v, c]) => g.style.setProperty(v, c));                  // it keeps the colours it had
+    if (id === 'name' && document.body.hasAttribute('data-auto')) g.style.visibility = 'hidden';      // it wasn't showing
     g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); g.querySelectorAll('[aria-live]').forEach(n => n.removeAttribute('aria-live'));
     g.classList.add('ghost'); g.inert = true; g.setAttribute('aria-hidden', 'true');
     if (id === 'game') Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
@@ -253,8 +293,8 @@ function ghosts() {              // a copy of the outgoing question, to fade out
   });
 }
 function keyHint(key) { const k = document.createElement('kbd'); k.textContent = key; k.setAttribute('aria-hidden', 'true'); return k; }
-function ask(name, text, options, size = 1) {
-  const old = ghosts();
+function paint(name, text, options, size = 1, invert = false, auto = false) {
+  setLook(invert, auto);
   $('line').style.setProperty('--size', size);
   $('name').replaceChildren(rich(name)); $('line').replaceChildren(rich(text));
   $('choices').replaceChildren(...options.map((o, i) => {
@@ -265,33 +305,41 @@ function ask(name, text, options, size = 1) {
     return b;
   }));
   fitAll();
+}
+function ask(...content) {
+  const old = ghosts();
+  document.body.style.setProperty('--fade', old.length ? FADE + 'ms' : '0ms');
+  paint(...content);
   for (const [el, g] of old) { el.after(g); g.animate([{ opacity: 1 }, { opacity: 0 }], FADE).onfinish = () => g.remove(); }
   for (const id of ['name', 'game']) $(id).animate([{ opacity: 0 }, { opacity: 1 }], FADE);
 }
 function showStart() {
-  stopTimer(); timers = []; cur = null; setScreen('start'); drawBar(1);
-  ask(story.title || 'Untitled', story.opening || 'Choose before the bar runs out.', [{ label: story.startButton || 'Start', go: begin }], sizeOf(story.openingSize));
-  readout();
+  stopTimer(); timers = []; cur = null; run.live = false; setScreen('start'); drawBar(1);
+  ask(...opening());
+  readout(); window.PREVIEW?.onchange?.();
 }
+const opening = () => [story.title || 'Untitled', story.opening || 'Choose before the bar runs out.', [{ label: story.startButton || 'Start', go: startRun }], sizeOf(story.openingSize), story.openingInvert];
+const question = c => [c.name || '', c.text || '', isAuto(c) ? [] : c.choices.map(ch => ({ label: ch.label || cards.get(String(ch.to)).name || '…', go: b => choose(ch.to, b) })), sizeOf(c.size), c.invert, isAuto(c)];
+function startRun() { newRun(); begin(); }
 function begin() { stopTimer(); timers = []; show(story.start); }
 /* The editor's "Play here": straight to one card, dev settings open so nothing moves until they're closed.
    Any bridge that always covers the card is already running, from full. */
 function playFrom({ id, bridges }) {
   if (SHOW_DEV) { $('dev').open = true; $('dev').classList.add('aside'); }
-  stopTimer();
+  stopTimer(); newRun();
   timers = bridges.map(b => { const c = cards.get(b), total = timeFor(c) * 1000; return { from: b, to: String(c.bridge), total, left: total + FADE }; });
   show(id);
 }
 function show(id) {
   const c = cards.get(id = String(id));
   stopTimer(); cur = c;
-  if (!(c.choices || []).length) return end(c.ending === 'win' ? 'win' : 'dead', c.text || '', sizeOf(c.size));
+  if (!(c.choices || []).length) return end(c.ending === 'win' ? 'win' : 'dead', c.text || '', sizeOf(c.size), c.invert);
   setScreen('play');
-  ask(c.name || '', c.text || '', c.choices.map(ch => ({ label: ch.label || cards.get(String(ch.to)).name || '…', go: b => choose(ch.to, b) })), sizeOf(c.size));
+  ask(...question(c));
   enter(id); drawBar(level());
   ignoreUntil = performance.now() + FADE;
   resume();
-  readout();
+  readout(); window.PREVIEW?.onchange?.();
 }
 function choose(to, button) {
   if (screen !== 'play' || performance.now() < ignoreUntil) return;
@@ -299,12 +347,12 @@ function choose(to, button) {
   button.classList.add('hit');
   show(to);
 }
-function end(kind, text, size = 1) {
-  stopTimer(); timers = []; setScreen(kind);
+function end(kind, text, size = 1, invert = false) {
+  stopTimer(); timers = []; setScreen(kind); setLook(invert); syncRun();
   document.querySelectorAll('.ghost').forEach(g => g.remove());
   $('why').replaceChildren(rich(text)); $('why').style.setProperty('--size', size);
   const btns = [];
-  if (kind === 'win') btns.push(['Play again', '', begin]);
+  if (kind === 'win') { run.live = false; syncRun(); btns.push([tally(), 'tally', startRun]); }
   else {
     btns.push(['Reincarnate Me!', '', reincarnate]);
     // From the last reincarnation onwards, offer the way back to normal speed.
@@ -312,16 +360,19 @@ function end(kind, text, size = 1) {
   }
   const box = $('again');
   box.classList.remove('on');
-  box.replaceChildren(...btns.map(([t, cls, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.onclick = fn; if (fn === reincarnate) b.prepend(keyHint('R')); return b; }));
+  box.replaceChildren(...btns.map(([t, cls, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.onclick = fn;
+    if (Array.isArray(t)) t.forEach((part, i) => { const s = document.createElement('span'); s.textContent = part; if (i) { const bar = document.createElement('span'); bar.className = 'bar'; bar.textContent = '|'; b.append(' ', bar, ' '); } b.append(s); });
+    else b.textContent = t;
+     if (fn === reincarnate) b.prepend(keyHint('R')); return b; }));
   drawWord();
   // Short delay so frantic tapping doesn't skip straight past the screen.
   clearTimeout(end.t);
-  end.t = setTimeout(() => { box.classList.add('on'); if (!$('dev').open) box.firstChild.focus({ preventScroll: true, focusVisible: false }); }, 500);
-  readout();
+  end.t = setTimeout(() => { box.classList.add('on'); if (!$('dev').open && !frozen) box.firstChild.focus({ preventScroll: true, focusVisible: false }); }, 500);
+  readout(); window.PREVIEW?.onchange?.();
 }
 function ready() { return $('again').classList.contains('on'); }
-function reincarnate() { if (!ready()) return; left = Math.max(0, left - 1); store.set('left', left); begin(); }
-function resetSpeed() { if (!ready()) return; left = max; store.set('left', left); begin(); }
+function reincarnate() { if (!ready()) return; left = Math.max(0, left - 1); store.set('left', left); run.deaths++; begin(); }
+function resetSpeed() { if (!ready()) return; left = max; store.set('left', left); run.deaths++; begin(); }
 
 /* ---------- type that fits ---------- */
 function largest(lo, hi, ok) { while (lo < hi) { const m = Math.ceil((lo + hi) / 2); if (ok(m)) lo = m; else hi = m - 1; } return lo; }
@@ -333,8 +384,8 @@ function fitAll() {
   if (name.scrollWidth > name.clientWidth) name.style.fontSize = largest(8, Math.ceil(barH), s => { name.style.fontSize = s + 'px'; return name.scrollWidth <= name.clientWidth; }) + 'px';
   // choices: big, in one row on wide screens, stacked on phones
   const box = $('choices'), btns = [...box.children], n = btns.length;
-  const cols = wide ? (n <= 4 ? n : Math.ceil(n / 2)) : (n <= 4 ? 1 : 2);
-  const rows = Math.ceil(n / cols);
+  const cols = wide ? (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2)) : (n <= 4 ? 1 : 2);
+  const rows = Math.max(1, Math.ceil(n / cols));
   box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   const bh = clamp(wide ? vh * (rows > 1 ? .18 : .28) : Math.min(vh * .15, (vh * .5 - 12 * (rows - 1)) / rows), 56, 260);
   box.style.gridAutoRows = bh + 'px';
@@ -386,7 +437,7 @@ $('d-step').oninput = e => { const n = num(e.target.value, NaN); if (n >= 0) { s
 $('d-min').oninput = e => { const n = num(e.target.value, NaN); if (n >= .1) { floor = n; store.set('min', n); readout(); } };
 $('d-left').oninput = e => { const n = num(e.target.value, NaN); if (n >= 0) { left = clamp(Math.round(n), 0, max); store.set('left', left); readout(); } };
 for (const id of ['d-step', 'd-min', 'd-left']) $(id).onblur = () => setTimeout(readout);
-$('d-reset').onclick = () => { ['step', 'min', 'left'].forEach(store.del); readSettings(); readout(); };
+$('d-reset').onclick = () => { ['step', 'min', 'left', 'time'].forEach(store.del); readSettings(); readout(); };
 $('d-file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { useStory(JSON.parse(await f.text()), f.name); $('dev').open = false; showStart(); } catch (err) {
@@ -394,17 +445,37 @@ $('d-file').onchange = async e => {
     if (story) $('d-read').textContent = why; else problem(why);
   }
 };
-$('dev').ontoggle = () => { if ($('dev').open) stopTimer(); else if (screen === 'play') restartCard(); };
+$('dev').ontoggle = () => { syncRun(); if ($('dev').open) stopTimer(); else if (screen === 'play') restartCard(); };
 /* Closing the panel refills the bar, so new numbers apply at once */
 function restartCard() { for (const t of timers) t.left = t.total = timeFor(cards.get(t.from)) * 1000; drawBar(level()); resume(); readout(); }
 $('dev').hidden = !SHOW_DEV;
 
-document.addEventListener('visibilitychange', () => document.hidden ? stopTimer() : resume());
+document.addEventListener('visibilitychange', () => { syncRun(); document.hidden ? stopTimer() : resume(); });
 addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('#dev')) return;
   if (screen === 'dead' && e.key.toLowerCase() === 'r') reincarnate();
   if (screen === 'play' && e.key >= '1' && e.key <= '9') $('choices').children[e.key - 1]?.click();
 });
+
+/* ---------- for the editor's Edit button ---------- */
+if (previewing) window.PREVIEW = {
+  onchange: null,                          // called whenever a new screen comes up
+  where: () => screen === 'start' ? 'opening' : String(cur.id),
+  edit(on) {                               // stop the clock and make room, or put things back and refill the bar
+    const dev = $('dev');
+    if (on) {
+      frozen = true; syncRun(); stopTimer(); this.dev = dev.open; dev.open = false;
+      if (screen === 'dead' && cur.choices.length) { timers = fallen.map(t => ({ ...t, left: t.total })); show(cur.id); }     // ran out of time: back to that card
+    } else { frozen = false; dev.open = this.dev; syncRun(); if (!dev.open && screen === 'play') restartCard(); }
+  },
+  update(data) {                           // same cards, new words: repaint without moving on
+    story = { ...data, start: String(data.start) }; cards = new Map(data.cards.map(c => [String(c.id), c]));
+    if (cur) cur = cards.get(String(cur.id));
+    if (screen === 'start') paint(...opening());
+    else if (screen === 'play') paint(...question(cur));
+    else if (!cur.choices.length) { $('why').replaceChildren(rich(cur.text || '')); $('why').style.setProperty('--size', sizeOf(cur.size)); drawWord(); }
+  }
+};
 
 /* ---------- load the story ---------- */
 /* No story to play: say why, and offer to pick the file by hand */
@@ -413,7 +484,7 @@ function problem(why) {
   ask('No story', why, [{ label: `Choose ${STORY_FILE}`, go: () => $('d-file').click() }]);
 }
 async function load() {
-  if (previewing) { ['left', 'step', 'min'].forEach(store.del); return useStory(window.STORY, 'from the editor'); }
+  if (previewing) { ['left', 'step', 'min', 'time'].forEach(store.del); return useStory(window.STORY, 'from the editor'); }
   let res;
   try { res = await fetch(STORY_FILE, { cache: 'no-cache' }); } catch {
     throw Error(location.protocol === 'file:' ? `This page was opened from disk, and browsers won't let it read ${STORY_FILE} from there.` : `Couldn't reach ${STORY_FILE}. Check the connection and reload.`);
