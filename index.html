@@ -49,11 +49,12 @@ kbd{display:none}
 /* Story text: a column in the centre of the screen, text left-aligned inside it. Both sizes are a share of the
    screen's width, so it breaks and looks the same on every screen. --size is the editor's font size (1 = normal);
    bigger text gets a wider column, up to the whole screen. */
-:root{--col:50vw;--txt:6.9vw}
-@media(max-width:899px),(orientation:portrait){:root{--col:80vw;--txt:11vw}}
+:root{--col:50vw;--txt:6.9vw;--least:10px;--end:1;--btn:1}
+/* Mobile. --txt: story text. --least: the smallest the sliders can make it. --end: the line under DEAD / ALIVE (2 = twice desktop). --btn: button height (.7 = 30% less) */
+@media(max-width:899px),(orientation:portrait){:root{--col:80vw;--txt:22vw;--least:20px;--end:2;--btn:.7}}
 .stage{justify-content:center}
 .line,#why{width:min(100%,calc(var(--col)*max(1,var(--size,1))));text-align:left}
-.line{font-size:max(10px,calc(var(--txt)*var(--size,1)))}
+.line{font-size:max(var(--least),calc(var(--txt)*var(--size,1)))}
 /* _italic_  **bold**  ~~struck~~ : story text is already Roboto's heaviest weight, so there bold is red */
 b{font-weight:900}
 .line b{color:var(--red)}
@@ -64,13 +65,13 @@ s{text-decoration-thickness:.09em}
 #word{flex:1;min-height:0;margin:0;display:flex;flex-direction:column;gap:2.5vh}
 #word svg{display:block;flex:1;min-height:0;width:100%}
 #word text{font-family:Roboto,Arial,sans-serif;font-weight:900;font-size:200px;fill:currentColor}
-#why{margin:2.5vh auto 0;font-weight:700;font-size:max(10px,calc(clamp(20px,3.6vh,40px)*var(--size,1)));line-height:1.15;white-space:pre-line}
+#why{margin:2.5vh auto 0;font-weight:700;font-size:max(var(--least),calc(clamp(20px,3.6vh,40px)*var(--end)*var(--size,1)));line-height:1.15;white-space:pre-line}
 #why:empty{display:none}
 #again{display:flex;flex-wrap:wrap;gap:var(--gap);margin-top:2.5vh;opacity:0;pointer-events:none;transition:opacity .15s}
 #again.on{opacity:1;pointer-events:auto}
-#again button{position:relative;flex:1 1 260px;min-height:max(64px,12vh);border:0;border-radius:0;padding:8px 16px;font-weight:900;font-size:clamp(22px,4.4vh,44px);line-height:1.1}
+#again button{position:relative;flex:1 1 260px;min-height:calc(max(64px,12vh)*var(--btn));border:0;border-radius:0;padding:8px 16px;font-weight:900;font-size:calc(clamp(22px,4.4vh,44px)*var(--btn));line-height:1.1}
 /* ALIVE button: time | reincarnations | play again? On phones each part gets its own line instead of a | */
-#again .tally{font-size:clamp(18px,min(4.4vh,5.4vw),44px)}
+#again .tally{font-size:max(18px,calc(min(4.4vh,5.4vw,44px)*var(--btn)))}
 .tally span{display:inline-block}
 @media(orientation:portrait){.tally span{display:block}.tally .bar{display:none}}
 body.dead:not([data-invert]){background:var(--red);color:#fff}
@@ -391,7 +392,7 @@ function resetSpeed() { if (!ready()) return; left = max; store.set('left', left
 /* ---------- type that fits ---------- */
 function largest(lo, hi, ok) { while (lo < hi) { const m = Math.ceil((lo + hi) / 2); if (ok(m)) lo = m; else hi = m - 1; } return lo; }
 function fitAll() {
-  const vw = innerWidth, vh = innerHeight, wide = vw > vh;
+  const vw = document.body.clientWidth, vh = document.body.clientHeight, wide = vw > vh;      // not innerWidth: phones stretch that while big text overflows, before it's shrunk
   // name: exactly the bar's height, unless it's too long for the screen
   const name = $('name'), barH = $('bar').clientHeight;
   name.style.fontSize = '';
@@ -401,7 +402,8 @@ function fitAll() {
   const cols = wide ? (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2)) : (n <= 4 ? 1 : 2);
   const rows = Math.max(1, Math.ceil(n / cols));
   box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-  const bh = clamp(wide ? vh * (rows > 1 ? .18 : .28) : Math.min(vh * .15, (vh * .5 - 12 * (rows - 1)) / rows), 56, 260);
+  const btn = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--btn')) || 1;       // shorter on mobile, but always room for two lines
+  const bh = Math.max(52, btn * clamp(wide ? vh * (rows > 1 ? .18 : .28) : Math.min(vh * .15, (vh * .5 - 12 * (rows - 1)) / rows), 56, 260));
   box.style.gridAutoRows = bh + 'px';
   btns.forEach((b, i) => b.style.gridColumn = i === n - 1 && n % cols && cols === 2 ? 'span 2' : '');
   if (n) {
