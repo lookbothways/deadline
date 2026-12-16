@@ -135,7 +135,10 @@ body.dead:not([data-invert]) #dev summary{color:#fff}
 
 <script>
 const SHOW_DEV = true;          // set to false to hide "dev settings" from visitors
-const STORY_FILE = 'story.json';
+const STORY_FILE = 'story.json';  // the main story: its title and opening line are on the first screen
+/* Other .json stories beside this page are found by themselves on GitHub Pages, and each gets a button. Start a
+   file's name with _ to keep it off the screen. On any other host, list the files here: ['story.json', 'elements.json'] */
+const STORIES = [];
 const FADE = 150;                // ms, one question fading into the next
 
 const $ = id => document.getElementById(id);
@@ -144,14 +147,16 @@ const previewing = !!window.STORY;      // set when the editor's Play button run
 /* ---------- storage (namespaced: all lookbothways.github.io sites share one localStorage) ---------- */
 const PREFIX = 'rapidfiction:' + (previewing ? 'preview:' : location.pathname.replace(/[^/]*$/, ''));
 const mem = {};
+let slot = '';                  // each story keeps its own deaths, time and dev settings. Empty for the main one
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(PREFIX + k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
-  set(k, v) { mem[k] = v; try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch {} },
-  del(k) { delete mem[k]; try { localStorage.removeItem(PREFIX + k); } catch {} }
+  get(k, d) { k = slot + k; try { const v = localStorage.getItem(PREFIX + k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
+  set(k, v) { k = slot + k; mem[k] = v; try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch {} },
+  del(k) { k = slot + k; delete mem[k]; try { localStorage.removeItem(PREFIX + k); } catch {} }
 };
 
 /* ---------- state ---------- */
 let story, cards, source = '';
+const MAIN = STORIES[0] || STORY_FILE;
 let cur = null;                 // card on screen, or null
 let screen = 'start';           // start | play | dead | win
 let max = 100, left = 100, step = 0.04, floor = 0.5;
@@ -164,12 +169,12 @@ function useStory(data, from) {
   if (!data || !Array.isArray(data.cards) || !data.cards.length) throw Error('This play-file has no cards in it.');
   const map = new Map(data.cards.map(c => [String(c.id), c]));
   for (const c of data.cards) for (const ch of c.choices || [])
-    if (!map.has(String(ch.to))) throw Error(`Card ${c.id} has a choice going to ${ch.to}, which doesn't exist.`);
+    if (!(c.luck === true && ch.to == null) && !map.has(String(ch.to))) throw Error(`Card ${c.id} has a choice going to ${ch.to}, which doesn't exist.`);
   for (const c of data.cards) if (c.timeout != null && !map.has(String(c.timeout))) throw Error(`Card ${c.id} goes to ${c.timeout} when time runs out, which doesn't exist.`);
   for (const c of data.cards) if (c.bridge != null && !map.has(String(c.bridge))) throw Error(`Card ${c.id} has a bridge to ${c.bridge}, which doesn't exist.`);
   const start = String(data.start ?? data.cards[0].id);
   if (!map.has(start)) throw Error(`The start card, ${start}, doesn't exist.`);
-  story = { ...data, start }; cards = map; source = from;
+  story = { ...data, start }; cards = map; source = from; slot = previewing || from === MAIN ? '' : from + ':';
   document.title = rich(data.title || 'Untitled').textContent;
   readSettings();
 }
@@ -199,7 +204,10 @@ const sizeOf = slider => clamp(num(story.fontSize, 100), 10, 500) / 100 * (1 + c
    A card with a timeout but no choices is a moment with nothing to press: the bar drains, then it happens. */
 const isAuto = c => c.auto === true && (c.choices || []).length === 1 && !c.pause && c.bridge == null;
 const timeout = c => c.pause === true || isAuto(c) || c.timeout == null ? null : String(c.timeout);
-const isEnd = c => !(c.choices || []).length && timeout(c) === null;
+const isEnd = c => c.luck !== true && !(c.choices || []).length && timeout(c) === null;
+/* luck: a card nobody sees. Getting there picks its first or second choice, 50/50, and goes straight on. No time passes.
+   A side with nowhere to go is plain DEAD. */
+const roll = c => (c.choices || [])[Math.random() < .5 ? 0 : 1]?.to ?? null;
 const held = c => c.pause === true && (c.choices || []).length > 0;
 let frozen = false, fallen = [];         // stopped by the editor's Edit button; the timers that ran out last
 let trail = [];                         // in the editor only: the cards seen so far, each as it was on arrival, for Go back
@@ -313,7 +321,7 @@ function paint(name, text, options, size = 1, invert = false, auto = false) {
   $('choices').replaceChildren(...options.map((o, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'choice'; b.onclick = () => o.go(b);
-    if (options.length > 1 && i < 9) b.append(keyHint(i + 1));
+    if (options.length > 1 && i < 9 && !atMenu) b.append(keyHint(i + 1));
     const s = document.createElement('span'); s.append(rich(o.label)); b.append(s);
     return b;
   }));
@@ -331,8 +339,9 @@ function showStart() {
   ask(...opening());
   readout(); window.PREVIEW?.onchange?.();
 }
-const opening = () => [story.title || 'Untitled', story.opening || 'Choose before the bar runs out.', [{ label: story.startButton || 'Start', go: startRun }], sizeOf(story.openingSize), story.openingInvert];
-const question = c => [c.name || '', c.text || '', isAuto(c) ? [] : (c.choices || []).map(ch => ({ label: ch.label || cards.get(String(ch.to)).name || '…', go: b => choose(ch.to, b) })), sizeOf(c.size), c.invert, isAuto(c)];
+const opening = () => [story.title || 'Untitled', story.opening || 'Choose before the bar runs out.', atMenu ? shelf.map(s => ({ label: s.label, go: () => pick(s) })) : [{ label: story.startButton || 'Start', go: startRun }], sizeOf(story.openingSize), story.openingInvert];
+const nameOf = c => c.name || (c.luck === true ? 'panic' : '…');
+const question = c => [c.name || '', c.text || '', isAuto(c) ? [] : (c.choices || []).map(ch => ({ label: ch.label || nameOf(cards.get(String(ch.to))), go: b => choose(ch.to, b) })), sizeOf(c.size), c.invert, isAuto(c)];
 function startRun() { newRun(); begin(); }
 function begin() { stopTimer(); timers = []; show(story.start); }
 /* The editor's "Play here": straight to one card, dev settings open so nothing moves until they're closed.
@@ -345,8 +354,13 @@ function playFrom(id) {
   show(id);
 }
 function show(id) {
-  const c = cards.get(id = String(id));
-  stopTimer(); cur = c;
+  stopTimer();
+  let c = cards.get(id = String(id));
+  for (let n = 0, had = timers; c.luck === true; c = cards.get(id = String(id))) {
+    timers = timers.filter(t => t.to !== id);                         // a bridge can end on a luck card
+    if ((id = roll(c)) === null || ++n > 999) { cur = c; fallen = had; return end('dead', ''); }      // 999: luck cards that only lead to each other
+  }
+  cur = c;
   if (previewing) trail.push({ id, timers: timers.map(t => ({ ...t })), left, ms: run.ms, deaths: run.deaths });
   if (isEnd(c)) return end(c.ending === 'win' ? 'win' : 'dead', c.text || '', sizeOf(c.size), c.invert);
   setScreen('play');
@@ -399,11 +413,13 @@ function fitAll() {
   if (name.scrollWidth > name.clientWidth) name.style.fontSize = largest(8, Math.ceil(barH), s => { name.style.fontSize = s + 'px'; return name.scrollWidth <= name.clientWidth; }) + 'px';
   // choices: big, in one row on wide screens, stacked on phones
   const box = $('choices'), btns = [...box.children], n = btns.length;
-  const cols = wide ? (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2)) : (n <= 4 ? 1 : 2);
+  const menu = wide && atMenu;             // the menu: up to 5 across, sharing out the space the one Start button would have
+  const cols = menu ? Math.ceil(n / Math.ceil(n / 5)) : wide ? (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2)) : (n <= 4 ? 1 : 2);
   const rows = Math.max(1, Math.ceil(n / cols));
   box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   const btn = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--btn')) || 1;       // shorter on mobile, but always room for two lines
-  const bh = Math.max(52, btn * clamp(wide ? vh * (rows > 1 ? .18 : .28) : Math.min(vh * .15, (vh * .5 - 12 * (rows - 1)) / rows), 56, 260));
+  const one = btn * clamp(vh * .28, 56, 260);
+  const bh = Math.max(52, menu ? (one - 12 * (rows - 1)) / rows : btn * clamp(wide ? vh * (rows > 1 ? .18 : .28) : Math.min(vh * .15, (vh * .5 - 12 * (rows - 1)) / rows), 56, 260));
   box.style.gridAutoRows = bh + 'px';
   btns.forEach((b, i) => b.style.gridColumn = i === n - 1 && n % cols && cols === 2 ? 'span 2' : '');
   if (n) {
@@ -444,7 +460,9 @@ function readout() {
   if (a !== $('d-left')) $('d-left').value = left;
   $('d-left').max = max;
   if (!story) return;
-  const t = timers.length ? urgent() : null, c = cards.get(t ? t.from : story.start), f = n => +n.toFixed(2) + 's';
+  const t = timers.length ? urgent() : null, c = cards.get(t ? t.from : story.start);
+  if (c.luck === true) { $('d-read').textContent = `Story: ${source}.`; return; }
+  const f = n => +n.toFixed(2) + 's';
   if (screen === 'play' && held(cur) && !t) { $('d-read').textContent = `Card ${cur.id} is paused, so it has no timer. Story: ${source}.`; return; }
   const b = document.createElement('b'); b.textContent = `${f(num(c.time, 5))} → ${f(timeFor(c))}`;
   $('d-read').replaceChildren(t && t.to ? `Bridge ${t.from} → ${t.to} timer: ` : `Card ${c.id} timer: `, b, ` after ${max - left} death${max - left === 1 ? '' : 's'}. Story: ${source}.`);
@@ -456,7 +474,7 @@ for (const id of ['d-step', 'd-min', 'd-left']) $(id).onblur = () => setTimeout(
 $('d-reset').onclick = () => { ['step', 'min', 'left', 'time'].forEach(store.del); readSettings(); readout(); };
 $('d-file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { useStory(JSON.parse(await f.text()), f.name); $('dev').open = false; showStart(); } catch (err) {
+  try { useStory(JSON.parse(await f.text()), f.name); atMenu = false; $('dev').open = false; showStart(); } catch (err) {
     const why = `Couldn't load ${f.name}. ${err instanceof SyntaxError ? "It isn't valid JSON." : err.message}`;
     if (story) $('d-read').textContent = why; else problem(why);
   }
@@ -477,11 +495,16 @@ addEventListener('keydown', e => {
 if (previewing) document.body.toggleAttribute('data-preview', true);
 const timedOut = () => screen === 'dead' && !isEnd(cur);
 /* The card that leads to this one: the one that owns it, or failing that any that connects to it */
-const before = id => {
+const leads = id => {
   if (id === story.start) return 'opening';
   const by = (f, own) => story.cards.find(c => String(c.id) !== id && f(c, own));
   const choice = (c, own) => (c.choices || []).some(h => String(h.to) === id && !(own && h.connect)), late = (c, own) => c.timeout != null && String(c.timeout) === id && !(own && c.timeoutConnect);
   return (by(choice, true) || by(late, true) || by(choice) || by(late))?.id;
+};
+const before = id => {                       // the same, but past any luck cards, which never show
+  const been = new Set(), luck = () => id !== undefined && cards.get(String(id))?.luck === true;
+  do { been.add(String(id)); id = leads(String(id)); } while (luck() && !been.has(String(id)));
+  return luck() ? undefined : id;
 };
 if (previewing) window.PREVIEW = {
   canBack: () => timedOut() || trail.length > 1 || (screen !== 'start' && before(String(cur.id)) !== undefined),
@@ -500,7 +523,10 @@ if (previewing) window.PREVIEW = {
     const dev = $('dev');
     if (on) {
       frozen = true; syncRun(); stopTimer(); this.dev = dev.open; dev.open = false;
-      if (timedOut()) { trail.pop(); timers = fallen.map(t => ({ ...t, left: t.total })); show(cur.id); }     // ran out of time: back to that card
+      if (timedOut()) {                    // ran out of time, or luck: back to the card you were on
+        const was = trail.pop(); timers = fallen.map(t => ({ ...t, left: t.total }));
+        if (was.id === 'opening') showStart(); else show(was.id);
+      }
     } else { frozen = false; dev.open = this.dev; syncRun(); if (!dev.open && screen === 'play') restartCard(); }
   },
   update(data) {                           // same cards, new words: repaint without moving on
@@ -512,28 +538,82 @@ if (previewing) window.PREVIEW = {
   }
 };
 
-/* ---------- load the story ---------- */
+/* ---------- several stories ----------
+   With more than one story in the folder, the first screen has a button for each in place of Start. Picking one adds
+   #its-name to the address, so the browser's Back button returns to the menu, and that address can be shared: it
+   opens the story's own first screen. With only one story, none of this happens. */
+let shelf = [], atMenu = false;             // every story found, main one first: {file, name, data, label} or {file, name, label, error}
+const hashOf = s => '#' + encodeURIComponent(s.name);
+const tidy = name => { const t = name.replace(/[_\s-]+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+function labelAll() {                       // the story's title, or the file's name if it hasn't one or another story got there first
+  const used = new Set();
+  for (const s of shelf) {
+    const title = String(s.data?.title ?? '').trim(), key = rich(title).textContent.toLowerCase();
+    s.label = !title || key === 'untitled' || used.has(key) ? tidy(s.name) : title;
+    used.add(key);
+  }
+}
+function pick(s) {
+  try { if (s.error) throw Error(s.error); useStory(s.data, s.file); }
+  catch (e) { atMenu = false; return problem(e.message, 'Back', route); }
+  atMenu = false; history.pushState(null, '', hashOf(s)); startRun();
+}
+function route() {                          // the story named in the address, or the menu, or the only story there is
+  const named = shelf.length > 1 && shelf.find(s => hashOf(s) === location.hash);
+  let why = '';
+  for (const s of named ? [named] : shelf) {
+    try { if (s.error) throw Error(s.error); useStory(s.data, s.file); atMenu = !named && shelf.length > 1; return showStart(); }
+    catch (e) { why ||= e.message; }
+  }
+  atMenu = false; problem(why);
+}
+addEventListener('popstate', () => { if (shelf.length > 1) route(); });
+
+/* ---------- load the stories ---------- */
 /* No story to play: say why, and offer to pick the file by hand */
-function problem(why) {
+function problem(why, label = `Choose ${STORY_FILE}`, go = () => $('d-file').click()) {
   setScreen('start'); drawBar(1);
-  ask('No story', why, [{ label: `Choose ${STORY_FILE}`, go: () => $('d-file').click() }]);
+  ask('No story', why, [{ label, go }]);
+}
+/* A web page can't see what's in its own folder, but GitHub will list a public repo's files to anyone: 60 times an hour
+   for each visitor's connection. Past that, or if GitHub is slow, this uses the list from their last visit. */
+async function findFiles() {
+  if (STORIES.length) return STORIES;
+  const host = location.hostname.toLowerCase(), path = location.pathname.split('/').slice(1, -1);
+  if (!host.endsWith('.github.io')) return [];
+  const repo = path.shift() || host;
+  try {
+    const res = await fetch(['https://api.github.com/repos', host.slice(0, -10), repo, 'contents', ...path].join('/'), { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw Error(res.status);
+    const names = (await res.json()).filter(f => f.type === 'file' && /^[^_.].*\.json$/i.test(f.name)).map(f => f.name);
+    store.set('files', names); return names;
+  } catch { return store.get('files', []); }
+}
+async function read(file) {                 // gone: not there, or not a story. error: there, but something's wrong with it
+  const s = { file, name: file.replace(/\.json$/i, '') };
+  let res;
+  try { res = await fetch(encodeURIComponent(file), { cache: 'no-cache' }); } catch {
+    return { ...s, gone: true, error: location.protocol === 'file:' ? `This page was opened from disk, and browsers won't let it read ${file} from there.` : `Couldn't reach ${file}. Check the connection and reload.` };
+  }
+  if (!res.ok) return { ...s, gone: true, error: res.status === 404 ? `There's no ${file} in the same folder as this page.` : `Couldn't load ${file} (error ${res.status}).` };
+  try { s.data = await res.json(); } catch { return { ...s, error: `${file} isn't valid JSON.` }; }
+  return Array.isArray(s.data?.cards) ? s : { ...s, gone: true, error: `${file} has no cards in it.` };
 }
 async function load() {
-  if (previewing) { ['left', 'step', 'min', 'time'].forEach(store.del); return useStory(window.STORY, 'from the editor'); }
-  let res;
-  try { res = await fetch(STORY_FILE, { cache: 'no-cache' }); } catch {
-    throw Error(location.protocol === 'file:' ? `This page was opened from disk, and browsers won't let it read ${STORY_FILE} from there.` : `Couldn't reach ${STORY_FILE}. Check the connection and reload.`);
-  }
-  if (!res.ok) throw Error(res.status === 404 ? `There's no ${STORY_FILE} in the same folder as this page.` : `Couldn't load ${STORY_FILE} (error ${res.status}).`);
-  let data; try { data = await res.json(); } catch { throw Error(`${STORY_FILE} isn't valid JSON.`); }
-  useStory(data, STORY_FILE);
+  const main = read(MAIN), others = (await findFiles()).filter(f => f !== MAIN).map(read);
+  const all = await Promise.all([main, ...others]);
+  shelf = all.filter(s => !s.gone);
+  if (!shelf.length) shelf = [all[0]];
+  labelAll();
 }
 (async () => {
   const fonts = list => document.fonts ? Promise.all(list.map(w => document.fonts.load(w + ' 40px Roboto'))).catch(() => {}) : 0;
-  let font = fonts(['700', '900']), failed = ''; try { await load(); } catch (e) { failed = e.message; }
-  if (story && /[_*]/.test(JSON.stringify(story))) font = Promise.all([font, fonts(['italic 700', 'italic 900'])]);
+  let font = fonts(['700', '900']), failed = '';
+  if (previewing) try { ['left', 'step', 'min', 'time'].forEach(store.del); useStory(window.STORY, 'from the editor'); } catch (e) { failed = e.message; }
+  else await load();
+  if (/[_*]/.test(JSON.stringify([story, shelf.map(s => s.data)]))) font = Promise.all([font, fonts(['italic 700', 'italic 900'])]);
   await Promise.race([font, new Promise(r => setTimeout(r, 1500))]);
-  if (failed) problem(failed); else if (window.PLAY_FROM) playFrom(window.PLAY_FROM); else showStart();
+  if (failed) problem(failed); else if (window.PLAY_FROM) playFrom(window.PLAY_FROM); else if (previewing) showStart(); else route();
   document.fonts?.ready.then(refit);
 })();
 </script>

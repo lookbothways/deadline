@@ -145,11 +145,12 @@
     {
       "id": "8",
       "name": "FIRE!",
-      "text": "The surface of the water is on fire! ",
+      "text": "The surface of the water is on fire",
       "time": 5,
       "choices": [
         {
-          "to": "9"
+          "to": "9",
+          "label": "inhale | submerge"
         }
       ]
     },
@@ -160,14 +161,15 @@
       "time": 5,
       "choices": [
         {
-          "to": "10"
+          "to": "10",
+          "label": "swim away from the fire"
         }
       ]
     },
     {
       "id": "10",
-      "name": "Swim?",
-      "text": "Which way now? ",
+      "name": "Swim",
+      "text": "",
       "time": 10,
       "choices": [
         {
@@ -180,7 +182,7 @@
         },
         {
           "to": "4a",
-          "label": "Swim up... ",
+          "label": "Swim up...  ?",
           "connect": true
         }
       ]
@@ -188,7 +190,7 @@
     {
       "id": "11a",
       "name": "Left",
-      "text": "You swim left, the boiling water above you subsides and you find yourself breaking through the surface, seeing a coastline.",
+      "text": "You swim **left**\nThe boiling water above you subsides and you find yourself breaking through the surface, seeing a coastline.",
       "time": 5,
       "box": 227,
       "pause": true,
@@ -202,7 +204,7 @@
     {
       "id": "11b",
       "name": "right",
-      "text": "You swim right, the boiling water above you subsides.\n\nYou find yourself breaking through the surface, seeing a coastline.",
+      "text": "You swim **right**\nThe boiling water above you subsides.\n\nYou find yourself breaking through the surface, seeing a coastline.",
       "time": 5,
       "size": -22,
       "pause": true,
@@ -216,10 +218,16 @@
     {
       "id": "12",
       "name": "Survival",
-      "text": "Hurrah! You are ALIVE!",
+      "text": "The \nwet \nsea-worn \npebbles \ncatch \nyour \nnails",
       "time": 5,
-      "choices": [],
-      "ending": "win"
+      "box": 202,
+      "auto": true,
+      "choices": [
+        {
+          "to": "13b",
+          "connect": true
+        }
+      ]
     },
     {
       "id": "13a",
@@ -248,10 +256,10 @@
     {
       "id": "13b",
       "name": "earth",
-      "text": "",
+      "text": "You live happily ever after",
       "time": 5,
       "choices": [],
-      "ending": "dead"
+      "ending": "win"
     },
     {
       "id": "13c",
@@ -268,8 +276,9 @@
     {
       "id": "13d",
       "name": "water",
-      "text": "",
+      "text": "THIS SECTION IS INCOMPLETE",
       "time": 5,
+      "invert": true,
       "choices": [],
       "ending": "dead"
     },
@@ -311,12 +320,13 @@
       "name": "knife",
       "text": "You unsheathe the **knife**, it's clean, curved, broad as a palm. You hold it up to the light.\n\nMoonlight glints off it",
       "time": 5,
-      "size": -38,
+      "size": -17,
       "pause": true,
       "invert": true,
       "choices": [
         {
-          "to": "18"
+          "to": "18",
+          "label": "the light catches on"
         }
       ]
     },
@@ -324,9 +334,11 @@
       "id": "15",
       "name": "Look around",
       "text": "Putting the cap back on tightly, you peer into the darkness, your eyes adjust once you look away from the fire.... \n\nA crack in the woods.\n\nSomething",
-      "time": 5,
+      "time": 4,
+      "size": -25,
       "box": 186,
       "invert": true,
+      "auto": true,
       "choices": [
         {
           "to": "16"
@@ -338,11 +350,12 @@
       "name": "something",
       "text": "moves",
       "time": 5,
+      "size": -26,
       "invert": true,
       "choices": [
         {
           "to": "28b",
-          "label": "Grab your knife, stay quiet",
+          "label": "Grab your knife",
           "connect": true
         },
         {
@@ -353,7 +366,9 @@
           "to": "17b",
           "label": "Stand up"
         }
-      ]
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
     },
     {
       "id": "17a",
@@ -385,7 +400,9 @@
           "label": "Who's there? ",
           "connect": true
         }
-      ]
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
     },
     {
       "id": "18",
@@ -416,7 +433,9 @@
         {
           "to": "20"
         }
-      ]
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
     },
     {
       "id": "20",
@@ -523,7 +542,9 @@
           "to": "28b",
           "label": "Grab your knife"
         }
-      ]
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
     },
     {
       "id": "28a",
@@ -561,7 +582,6 @@
       "time": 5,
       "size": 50,
       "pause": true,
-      "invert": true,
       "choices": [],
       "ending": "dead"
     },
@@ -583,6 +603,7 @@
       "name": "",
       "text": "You lurch back sideways, hitting the ground hard on the embers",
       "time": 2,
+      "size": -15,
       "invert": true,
       "auto": true,
       "choices": [
@@ -596,6 +617,7 @@
       "name": "",
       "text": "Your shoulder singes and your roll onto your back - arms thrust skyward. ",
       "time": 2,
+      "size": -35,
       "invert": true,
       "auto": true,
       "choices": [
@@ -607,17 +629,17 @@
     {
       "id": "33",
       "name": "",
-      "text": "",
-      "time": 1.5,
+      "text": "ACTION. NOW",
+      "time": 3,
       "invert": true,
       "choices": [
         {
           "to": "34a",
-          "label": "Stab"
+          "label": "Stab it"
         },
         {
           "to": "34b",
-          "label": "Roll"
+          "label": "Roll away"
         }
       ]
     },
@@ -633,7 +655,7 @@
     {
       "id": "34b",
       "name": "Roll",
-      "text": "The fire burns",
+      "text": "You roll out of the way of the bear and into the fire,\nwishing you'd got your knife.",
       "time": 5,
       "size": 50,
       "choices": [],
@@ -656,21 +678,15 @@
           "label": "Stand up",
           "connect": true
         }
-      ]
+      ],
+      "timeout": "36"
     },
     {
       "id": "36",
-      "name": "",
-      "text": "",
+      "name": "BEAR",
+      "text": "A silence of vast black fur and teeth bursts from the shadows.",
       "time": 3,
-      "choices": [],
-      "ending": "dead"
-    },
-    {
-      "id": "37",
-      "name": "",
-      "text": "",
-      "time": 3,
+      "size": 50,
       "choices": [],
       "ending": "dead"
     }

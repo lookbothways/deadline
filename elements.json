@@ -1,0 +1,713 @@
+{
+  "format": "rapid-fiction",
+  "version": 1,
+  "newCard": {
+    "time": 3,
+    "pause": false
+  },
+  "title": "Deadline",
+  "opening": "Ready? \n\nTake a deep breath. ",
+  "openingSize": -22,
+  "fontSize": 50,
+  "speedUp": 0.04,
+  "minTime": 1,
+  "reincarnations": 100,
+  "start": "1",
+  "cards": [
+    {
+      "id": "1",
+      "name": "",
+      "text": "CHOOSE.",
+      "time": 5,
+      "size": 50,
+      "pause": true,
+      "choices": [
+        {
+          "to": "13a"
+        },
+        {
+          "to": "13b"
+        },
+        {
+          "to": "13c"
+        },
+        {
+          "to": "13d"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Inhale",
+      "text": "You are underwater!\nYou can't breathe in",
+      "time": 5,
+      "choices": [
+        {
+          "to": "3a"
+        },
+        {
+          "to": "3b"
+        }
+      ]
+    },
+    {
+      "id": "3a",
+      "name": "Swim",
+      "text": "Swim?",
+      "time": 5,
+      "choices": [
+        {
+          "to": "4a"
+        },
+        {
+          "to": "4b"
+        }
+      ]
+    },
+    {
+      "id": "3b",
+      "name": "Panic?",
+      "text": "Flail wildly, blow bubbles",
+      "time": 5,
+      "choices": [
+        {
+          "to": "7a"
+        },
+        {
+          "to": "7b",
+          "label": "Blow bubbles"
+        }
+      ]
+    },
+    {
+      "id": "4a",
+      "name": "up",
+      "text": "You swim up",
+      "time": 2,
+      "auto": true,
+      "choices": [
+        {
+          "to": "5"
+        }
+      ]
+    },
+    {
+      "id": "4b",
+      "name": "down",
+      "text": "You swim down",
+      "time": 5,
+      "size": -13,
+      "choices": [
+        {
+          "to": "6"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "surface",
+      "text": "You reach the surface",
+      "time": 2,
+      "size": -42,
+      "auto": true,
+      "choices": [
+        {
+          "to": "8",
+          "label": "Phew!"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "Dead",
+      "text": "You're dead, because you swam down and ran out of air. ",
+      "time": 5,
+      "size": 18,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "7a",
+      "name": "Flailing wildly",
+      "text": "You inhaled and died",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "7b",
+      "name": "Blowing bubbles forever",
+      "text": "The bubbles wiggle up to the surface, as you sink to the bottom. ",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "8",
+      "name": "FIRE!",
+      "text": "The surface of the water is on fire",
+      "time": 5,
+      "choices": [
+        {
+          "to": "9",
+          "label": "inhale | submerge"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "name": "Deep breath",
+      "text": "You take a deep breath and dive back down ",
+      "time": 5,
+      "choices": [
+        {
+          "to": "10",
+          "label": "swim away from the fire"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "name": "Swim",
+      "text": "",
+      "time": 10,
+      "choices": [
+        {
+          "to": "11a",
+          "label": "Swim left"
+        },
+        {
+          "to": "11b",
+          "label": "Swim right"
+        },
+        {
+          "to": "4a",
+          "label": "Swim up...  ?",
+          "connect": true
+        }
+      ]
+    },
+    {
+      "id": "11a",
+      "name": "Left",
+      "text": "You swim **left**\nThe boiling water above you subsides and you find yourself breaking through the surface, seeing a coastline.",
+      "time": 5,
+      "box": 227,
+      "pause": true,
+      "choices": [
+        {
+          "to": "12",
+          "label": "Swim to coast"
+        }
+      ]
+    },
+    {
+      "id": "11b",
+      "name": "right",
+      "text": "You swim **right**\nThe boiling water above you subsides.\n\nYou find yourself breaking through the surface, seeing a coastline.",
+      "time": 5,
+      "size": -22,
+      "pause": true,
+      "choices": [
+        {
+          "to": "12",
+          "connect": true
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "name": "Survival",
+      "text": "The \nwet \nsea-worn \npebbles \ncatch \nyour \nnails",
+      "time": 5,
+      "box": 202,
+      "auto": true,
+      "choices": [
+        {
+          "to": "13b",
+          "connect": true
+        }
+      ]
+    },
+    {
+      "id": "13a",
+      "name": "fire",
+      "text": "You're sat around a campfire alone in a dark, thick, cold and humid forest. \n\nDamp logs plume smoke high above you. \nHands out for warmth. \n\nWith you a satchel, a leather pouch with a litre of water in it. \nA knife in your belt, full moon behind you. ",
+      "time": 5,
+      "size": -34,
+      "box": 183,
+      "pause": true,
+      "invert": true,
+      "choices": [
+        {
+          "to": "14a",
+          "label": "Drink water"
+        },
+        {
+          "to": "14b",
+          "label": "Look around"
+        },
+        {
+          "to": "14c",
+          "label": "Examine your knife"
+        }
+      ]
+    },
+    {
+      "id": "13b",
+      "name": "earth",
+      "text": "You live happily ever after",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "13c",
+      "name": "air",
+      "text": "Breathe in? ",
+      "time": 6,
+      "bridge": "5",
+      "choices": [
+        {
+          "to": "2"
+        }
+      ]
+    },
+    {
+      "id": "13d",
+      "name": "water",
+      "text": "THIS SECTION IS INCOMPLETE",
+      "time": 5,
+      "invert": true,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "14a",
+      "name": "Drink water",
+      "text": "You uncork the weathered pouch and take a swig, it tastes of diluted whiskey. ",
+      "time": 5,
+      "size": -21,
+      "pause": true,
+      "invert": true,
+      "choices": [
+        {
+          "to": "15"
+        }
+      ]
+    },
+    {
+      "id": "14b",
+      "name": "Look around",
+      "text": "Peering into the darkness, your eyes adjust once you look away from the fire. \n\n",
+      "time": 5,
+      "pause": true,
+      "invert": true,
+      "choices": [
+        {
+          "to": "14c",
+          "label": "Examine the knife",
+          "connect": true
+        },
+        {
+          "to": "35",
+          "label": "Look harder..."
+        }
+      ]
+    },
+    {
+      "id": "14c",
+      "name": "knife",
+      "text": "You unsheathe the **knife**, it's clean, curved, broad as a palm. You hold it up to the light.\n\nMoonlight glints off it",
+      "time": 5,
+      "size": -17,
+      "pause": true,
+      "invert": true,
+      "choices": [
+        {
+          "to": "18",
+          "label": "the light catches on"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "name": "Look around",
+      "text": "Putting the cap back on tightly, you peer into the darkness, your eyes adjust once you look away from the fire.... \n\nA crack in the woods.\n\nSomething",
+      "time": 4,
+      "size": -25,
+      "box": 186,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "16"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "name": "something",
+      "text": "moves",
+      "time": 5,
+      "size": -26,
+      "invert": true,
+      "choices": [
+        {
+          "to": "28b",
+          "label": "Grab your knife",
+          "connect": true
+        },
+        {
+          "to": "17a",
+          "label": "\"Who's there?\" "
+        },
+        {
+          "to": "17b",
+          "label": "Stand up"
+        }
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
+    },
+    {
+      "id": "17a",
+      "name": "",
+      "text": "WHO'S THERE?",
+      "time": 2,
+      "size": 8,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "21"
+        }
+      ]
+    },
+    {
+      "id": "17b",
+      "name": "Stand up",
+      "text": "You slowly stand up, peering into the dark",
+      "time": 10,
+      "invert": true,
+      "choices": [
+        {
+          "to": "25",
+          "label": "Grab knife"
+        },
+        {
+          "to": "17a",
+          "label": "Who's there? ",
+          "connect": true
+        }
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
+    },
+    {
+      "id": "18",
+      "name": "Something ",
+      "text": "Something",
+      "time": 3,
+      "size": -13,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "19"
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "name": "cracks",
+      "text": "a crack in the woods",
+      "time": 4,
+      "invert": true,
+      "choices": [
+        {
+          "to": "17b",
+          "label": "Stand up",
+          "connect": true
+        },
+        {
+          "to": "20"
+        }
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
+    },
+    {
+      "id": "20",
+      "name": "Stay perfectly still",
+      "text": "You don't move a muscle. ",
+      "time": 5,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "26"
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "name": "",
+      "text": "...",
+      "time": 0.5,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "22"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "name": "",
+      "text": "WHO'S THERE??",
+      "time": 1,
+      "size": 50,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "23"
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "name": "",
+      "text": "",
+      "time": 0.5,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "24"
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "name": "",
+      "text": "IT'S THE WHO'S THERE BEAR.",
+      "time": 5,
+      "size": 50,
+      "pause": true,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "25",
+      "name": "",
+      "text": "You grab your knife",
+      "time": 2,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "28b",
+          "connect": true
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "name": "",
+      "text": "Nothing happens",
+      "time": 2,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "27"
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "name": "",
+      "text": "another crack",
+      "time": 4,
+      "invert": true,
+      "choices": [
+        {
+          "to": "28a",
+          "label": "Stay perfectly still"
+        },
+        {
+          "to": "28b",
+          "label": "Grab your knife"
+        }
+      ],
+      "timeout": "36",
+      "timeoutConnect": true
+    },
+    {
+      "id": "28a",
+      "name": "",
+      "text": "A silence of vast black fur and teeth bursts from the shadows",
+      "time": 3,
+      "size": -32,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "29"
+        }
+      ]
+    },
+    {
+      "id": "28b",
+      "name": "",
+      "text": "... as the blade comes free _**a BEAR**_ ",
+      "time": 3,
+      "size": -22,
+      "box": 217,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "30"
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "name": "",
+      "text": "Get. Your. Knife.",
+      "time": 5,
+      "size": 50,
+      "pause": true,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "30",
+      "name": "",
+      "text": "launches itself from the shadows\n",
+      "time": 1.5,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "31"
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "name": "",
+      "text": "You lurch back sideways, hitting the ground hard on the embers",
+      "time": 2,
+      "size": -15,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "32"
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "name": "",
+      "text": "Your shoulder singes and your roll onto your back - arms thrust skyward. ",
+      "time": 2,
+      "size": -35,
+      "invert": true,
+      "auto": true,
+      "choices": [
+        {
+          "to": "33"
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "name": "",
+      "text": "ACTION. NOW",
+      "time": 3,
+      "invert": true,
+      "choices": [
+        {
+          "to": "34a",
+          "label": "Roll away"
+        },
+        {
+          "to": "34b",
+          "label": "Stab it"
+        }
+      ]
+    },
+    {
+      "id": "34a",
+      "name": "Roll",
+      "text": "You roll out of the way of the bear and into the fire,\nwishing you'd got your knife.",
+      "time": 5,
+      "size": 50,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "34b",
+      "luck": true,
+      "choices": [
+        {
+          "to": "37a"
+        },
+        {
+          "to": "37b"
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "name": "",
+      "text": "Something moves.... ",
+      "time": 3,
+      "invert": true,
+      "choices": [
+        {
+          "to": "17a",
+          "label": "\"Who's there?\"",
+          "connect": true
+        },
+        {
+          "to": "17b",
+          "label": "Stand up",
+          "connect": true
+        }
+      ],
+      "timeout": "36"
+    },
+    {
+      "id": "36",
+      "name": "BEAR",
+      "text": "A silence of vast black fur and teeth bursts from the shadows.",
+      "time": 3,
+      "size": 50,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "37a",
+      "name": "",
+      "text": "The bear slumps",
+      "time": 3,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "37b",
+      "name": "",
+      "text": "The knife is not big enough. \nGet a bigger knife",
+      "time": 3,
+      "choices": [],
+      "ending": "dead"
+    }
+  ]
+}
