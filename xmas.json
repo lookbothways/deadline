@@ -20,7 +20,8 @@
         {
           "to": "2b"
         }
-      ]
+      ],
+      "timeout": "2c"
     },
     {
       "id": "2a",
@@ -34,6 +35,14 @@
       "id": "2b",
       "name": "No",
       "text": "Better luck next time!",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "2c",
+      "name": "Too Slow",
+      "text": "REINCARNATE ME",
       "time": 5,
       "choices": [],
       "ending": "dead"
