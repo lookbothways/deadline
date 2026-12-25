@@ -1,0 +1,1928 @@
+{
+  "format": "rapid-fiction",
+  "version": 1,
+  "title": "Twenty Questions",
+  "opening": "I'm thinking of something.\n\nAsk. Remember. Guess wrong and you die.",
+  "startButton": "Go on then",
+  "fontSize": 75,
+  "speedUp": 0.04,
+  "minTime": 1,
+  "reincarnations": 100,
+  "start": "start",
+  "cards": [
+    {
+      "id": "start",
+      "name": "Twenty Questions",
+      "text": "Got one.",
+      "time": 5,
+      "pause": true,
+      "choices": [
+        {
+          "to": "avm",
+          "label": "Animal, vegetable or mineral?"
+        }
+      ]
+    },
+    {
+      "id": "avm",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal"
+        },
+        {
+          "to": "avm2"
+        }
+      ]
+    },
+    {
+      "id": "avm2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "vegetable"
+        },
+        {
+          "to": "mineral"
+        }
+      ]
+    },
+    {
+      "id": "never",
+      "name": "Time's up",
+      "text": "Now you'll never know.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "animal",
+      "name": "Question 2",
+      "text": "Animal.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-xxx-ask1",
+          "label": "Bigger than a breadbox?"
+        },
+        {
+          "to": "animal-xxx-ask2",
+          "label": "Does it have legs?"
+        },
+        {
+          "to": "animal-xxx-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-11x-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-111-y"
+        },
+        {
+          "to": "animal-110-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-111-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "crocodile",
+          "label": "Is it a crocodile?"
+        },
+        {
+          "to": "was-crocodile",
+          "label": "Is it a horse?"
+        },
+        {
+          "to": "was-crocodile",
+          "label": "Is it a shark?"
+        },
+        {
+          "to": "was-crocodile",
+          "label": "Is it a crab?"
+        }
+      ],
+      "timeout": "was-crocodile"
+    },
+    {
+      "id": "animal-110-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-horse",
+          "label": "Is it a crocodile?"
+        },
+        {
+          "to": "horse",
+          "label": "Is it a horse?"
+        },
+        {
+          "to": "was-horse",
+          "label": "Is it a python?"
+        },
+        {
+          "to": "was-horse",
+          "label": "Is it a mouse?"
+        }
+      ],
+      "timeout": "was-horse"
+    },
+    {
+      "id": "animal-10x-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-101-y"
+        },
+        {
+          "to": "animal-100-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-101-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-shark",
+          "label": "Is it a crocodile?"
+        },
+        {
+          "to": "shark",
+          "label": "Is it a shark?"
+        },
+        {
+          "to": "was-shark",
+          "label": "Is it a python?"
+        },
+        {
+          "to": "was-shark",
+          "label": "Is it a goldfish?"
+        }
+      ],
+      "timeout": "was-shark"
+    },
+    {
+      "id": "animal-100-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-python",
+          "label": "Is it a horse?"
+        },
+        {
+          "to": "was-python",
+          "label": "Is it a shark?"
+        },
+        {
+          "to": "python",
+          "label": "Is it a python?"
+        },
+        {
+          "to": "was-python",
+          "label": "Is it a worm?"
+        }
+      ],
+      "timeout": "was-python"
+    },
+    {
+      "id": "animal-1x1-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-111-y"
+        },
+        {
+          "to": "animal-101-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-101-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-shark",
+          "label": "Is it a crocodile?"
+        },
+        {
+          "to": "shark",
+          "label": "Is it a shark?"
+        },
+        {
+          "to": "was-shark",
+          "label": "Is it a python?"
+        },
+        {
+          "to": "was-shark",
+          "label": "Is it a goldfish?"
+        }
+      ],
+      "timeout": "was-shark"
+    },
+    {
+      "id": "animal-1x0-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-110-y"
+        },
+        {
+          "to": "animal-100-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-110-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-horse",
+          "label": "Is it a crocodile?"
+        },
+        {
+          "to": "horse",
+          "label": "Is it a horse?"
+        },
+        {
+          "to": "was-horse",
+          "label": "Is it a python?"
+        },
+        {
+          "to": "was-horse",
+          "label": "Is it a mouse?"
+        }
+      ],
+      "timeout": "was-horse"
+    },
+    {
+      "id": "animal-1xx-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-11x-y"
+        },
+        {
+          "to": "animal-10x-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-11x-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-11x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-10x-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-10x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-1xx-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-1x1-y"
+        },
+        {
+          "to": "animal-1x0-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-1x1-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-1x1-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-1x0-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-1x0-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-01x-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-011-y"
+        },
+        {
+          "to": "animal-010-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-011-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-crab",
+          "label": "Is it a crocodile?"
+        },
+        {
+          "to": "crab",
+          "label": "Is it a crab?"
+        },
+        {
+          "to": "was-crab",
+          "label": "Is it a mouse?"
+        },
+        {
+          "to": "was-crab",
+          "label": "Is it a goldfish?"
+        }
+      ],
+      "timeout": "was-crab"
+    },
+    {
+      "id": "animal-010-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-mouse",
+          "label": "Is it a horse?"
+        },
+        {
+          "to": "was-mouse",
+          "label": "Is it a crab?"
+        },
+        {
+          "to": "mouse",
+          "label": "Is it a mouse?"
+        },
+        {
+          "to": "was-mouse",
+          "label": "Is it a worm?"
+        }
+      ],
+      "timeout": "was-mouse"
+    },
+    {
+      "id": "animal-00x-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-001-y"
+        },
+        {
+          "to": "animal-000-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-001-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-goldfish",
+          "label": "Is it a shark?"
+        },
+        {
+          "to": "was-goldfish",
+          "label": "Is it a crab?"
+        },
+        {
+          "to": "goldfish",
+          "label": "Is it a goldfish?"
+        },
+        {
+          "to": "was-goldfish",
+          "label": "Is it a worm?"
+        }
+      ],
+      "timeout": "was-goldfish"
+    },
+    {
+      "id": "animal-000-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-worm",
+          "label": "Is it a python?"
+        },
+        {
+          "to": "was-worm",
+          "label": "Is it a mouse?"
+        },
+        {
+          "to": "was-worm",
+          "label": "Is it a goldfish?"
+        },
+        {
+          "to": "worm",
+          "label": "Is it a worm?"
+        }
+      ],
+      "timeout": "was-worm"
+    },
+    {
+      "id": "animal-0x1-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-011-y"
+        },
+        {
+          "to": "animal-001-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-001-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-goldfish",
+          "label": "Is it a shark?"
+        },
+        {
+          "to": "was-goldfish",
+          "label": "Is it a crab?"
+        },
+        {
+          "to": "goldfish",
+          "label": "Is it a goldfish?"
+        },
+        {
+          "to": "was-goldfish",
+          "label": "Is it a worm?"
+        }
+      ],
+      "timeout": "was-goldfish"
+    },
+    {
+      "id": "animal-0x0-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-010-y"
+        },
+        {
+          "to": "animal-000-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-010-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-mouse",
+          "label": "Is it a horse?"
+        },
+        {
+          "to": "was-mouse",
+          "label": "Is it a crab?"
+        },
+        {
+          "to": "mouse",
+          "label": "Is it a mouse?"
+        },
+        {
+          "to": "was-mouse",
+          "label": "Is it a worm?"
+        }
+      ],
+      "timeout": "was-mouse"
+    },
+    {
+      "id": "animal-0xx-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-01x-y"
+        },
+        {
+          "to": "animal-00x-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-01x-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-01x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-00x-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-00x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-0xx-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-0x1-y"
+        },
+        {
+          "to": "animal-0x0-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-0x1-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-0x1-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-0x0-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-0x0-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-x11-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-111-y"
+        },
+        {
+          "to": "animal-011-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-011-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-crab",
+          "label": "Is it a crocodile?"
+        },
+        {
+          "to": "crab",
+          "label": "Is it a crab?"
+        },
+        {
+          "to": "was-crab",
+          "label": "Is it a mouse?"
+        },
+        {
+          "to": "was-crab",
+          "label": "Is it a goldfish?"
+        }
+      ],
+      "timeout": "was-crab"
+    },
+    {
+      "id": "animal-x10-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-110-y"
+        },
+        {
+          "to": "animal-010-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-x1x-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-11x-y"
+        },
+        {
+          "to": "animal-01x-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-01x-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-01x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-x1x-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-x11-y"
+        },
+        {
+          "to": "animal-x10-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-x11-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x11-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-x10-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x10-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-x01-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-101-y"
+        },
+        {
+          "to": "animal-001-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-x00-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-100-y"
+        },
+        {
+          "to": "animal-000-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-100-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-python",
+          "label": "Is it a horse?"
+        },
+        {
+          "to": "was-python",
+          "label": "Is it a shark?"
+        },
+        {
+          "to": "python",
+          "label": "Is it a python?"
+        },
+        {
+          "to": "was-python",
+          "label": "Is it a worm?"
+        }
+      ],
+      "timeout": "was-python"
+    },
+    {
+      "id": "animal-x0x-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-10x-y"
+        },
+        {
+          "to": "animal-00x-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-10x-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-10x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-x0x-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-x01-y"
+        },
+        {
+          "to": "animal-x00-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-x01-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x01-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-x00-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x00-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xx1-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-1x1-y"
+        },
+        {
+          "to": "animal-0x1-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-0x1-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-0x1-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xx1-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-x11-y"
+        },
+        {
+          "to": "animal-x01-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-x01-n",
+      "name": "Question 4",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x01-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xx0-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-1x0-y"
+        },
+        {
+          "to": "animal-0x0-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-1x0-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-1x0-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xx0-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-x10-y"
+        },
+        {
+          "to": "animal-x00-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-x10-y",
+      "name": "Question 4",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x10-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xxx-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-1xx-y"
+        },
+        {
+          "to": "animal-0xx-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-1xx-y",
+      "name": "Question 3",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-1xx-ask2",
+          "label": "Does it have legs?"
+        },
+        {
+          "to": "animal-1xx-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-0xx-n",
+      "name": "Question 3",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-0xx-ask2",
+          "label": "Does it have legs?"
+        },
+        {
+          "to": "animal-0xx-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xxx-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-x1x-y"
+        },
+        {
+          "to": "animal-x0x-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-x1x-y",
+      "name": "Question 3",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x1x-ask1",
+          "label": "Bigger than a breadbox?"
+        },
+        {
+          "to": "animal-x1x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-x0x-n",
+      "name": "Question 3",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-x0x-ask1",
+          "label": "Bigger than a breadbox?"
+        },
+        {
+          "to": "animal-x0x-ask3",
+          "label": "Does it live in water?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xxx-ask3",
+      "luck": true,
+      "choices": [
+        {
+          "to": "animal-xx1-y"
+        },
+        {
+          "to": "animal-xx0-n"
+        }
+      ]
+    },
+    {
+      "id": "animal-xx1-y",
+      "name": "Question 3",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-xx1-ask1",
+          "label": "Bigger than a breadbox?"
+        },
+        {
+          "to": "animal-xx1-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "animal-xx0-n",
+      "name": "Question 3",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "animal-xx0-ask1",
+          "label": "Bigger than a breadbox?"
+        },
+        {
+          "to": "animal-xx0-ask2",
+          "label": "Does it have legs?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "crocodile",
+      "name": "A crocodile",
+      "text": "**A crocodile.** Snap.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-crocodile",
+      "name": "It was a crocodile",
+      "text": "It was **a crocodile**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "horse",
+      "name": "A horse",
+      "text": "**A horse.** Neigh bother.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-horse",
+      "name": "It was a horse",
+      "text": "It was **a horse**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "shark",
+      "name": "A shark",
+      "text": "**A shark.** You're going to need a bigger breadbox.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-shark",
+      "name": "It was a shark",
+      "text": "It was **a shark**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "python",
+      "name": "A python",
+      "text": "**A python.** Sssssplendid.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-python",
+      "name": "It was a python",
+      "text": "It was **a python**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "crab",
+      "name": "A crab",
+      "text": "**A crab.** Sideways to glory.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-crab",
+      "name": "It was a crab",
+      "text": "It was **a crab**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "mouse",
+      "name": "A mouse",
+      "text": "**A mouse.** Squeak.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-mouse",
+      "name": "It was a mouse",
+      "text": "It was **a mouse**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "goldfish",
+      "name": "A goldfish",
+      "text": "**A goldfish.** Already forgotten.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-goldfish",
+      "name": "It was a goldfish",
+      "text": "It was **a goldfish**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "worm",
+      "name": "A worm",
+      "text": "**A worm.** Wriggled out of that one.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-worm",
+      "name": "It was a worm",
+      "text": "It was **a worm**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "vegetable",
+      "name": "Question 2",
+      "text": "Vegetable.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "vegetable-xx-ask1",
+          "label": "Bigger than a breadbox?"
+        },
+        {
+          "to": "vegetable-xx-ask2",
+          "label": "Can you eat it?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "vegetable-1x-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "vegetable-11-y"
+        },
+        {
+          "to": "vegetable-10-n"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-11-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "pumpkin",
+          "label": "Is it a pumpkin?"
+        },
+        {
+          "to": "was-pumpkin",
+          "label": "Is it a Christmas tree?"
+        },
+        {
+          "to": "was-pumpkin",
+          "label": "Is it a sprout?"
+        },
+        {
+          "to": "was-pumpkin",
+          "label": "Is it a daffodil?"
+        }
+      ],
+      "timeout": "was-pumpkin"
+    },
+    {
+      "id": "vegetable-10-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-Christmas-tree",
+          "label": "Is it a pumpkin?"
+        },
+        {
+          "to": "Christmas-tree",
+          "label": "Is it a Christmas tree?"
+        },
+        {
+          "to": "was-Christmas-tree",
+          "label": "Is it a sprout?"
+        },
+        {
+          "to": "was-Christmas-tree",
+          "label": "Is it a daffodil?"
+        }
+      ],
+      "timeout": "was-Christmas-tree"
+    },
+    {
+      "id": "vegetable-0x-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "vegetable-01-y"
+        },
+        {
+          "to": "vegetable-00-n"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-01-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-sprout",
+          "label": "Is it a pumpkin?"
+        },
+        {
+          "to": "was-sprout",
+          "label": "Is it a Christmas tree?"
+        },
+        {
+          "to": "sprout",
+          "label": "Is it a sprout?"
+        },
+        {
+          "to": "was-sprout",
+          "label": "Is it a daffodil?"
+        }
+      ],
+      "timeout": "was-sprout"
+    },
+    {
+      "id": "vegetable-00-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-daffodil",
+          "label": "Is it a pumpkin?"
+        },
+        {
+          "to": "was-daffodil",
+          "label": "Is it a Christmas tree?"
+        },
+        {
+          "to": "was-daffodil",
+          "label": "Is it a sprout?"
+        },
+        {
+          "to": "daffodil",
+          "label": "Is it a daffodil?"
+        }
+      ],
+      "timeout": "was-daffodil"
+    },
+    {
+      "id": "vegetable-x1-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "vegetable-11-y"
+        },
+        {
+          "to": "vegetable-01-n"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-01-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-sprout",
+          "label": "Is it a pumpkin?"
+        },
+        {
+          "to": "was-sprout",
+          "label": "Is it a Christmas tree?"
+        },
+        {
+          "to": "sprout",
+          "label": "Is it a sprout?"
+        },
+        {
+          "to": "was-sprout",
+          "label": "Is it a daffodil?"
+        }
+      ],
+      "timeout": "was-sprout"
+    },
+    {
+      "id": "vegetable-x0-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "vegetable-10-y"
+        },
+        {
+          "to": "vegetable-00-n"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-10-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-Christmas-tree",
+          "label": "Is it a pumpkin?"
+        },
+        {
+          "to": "Christmas-tree",
+          "label": "Is it a Christmas tree?"
+        },
+        {
+          "to": "was-Christmas-tree",
+          "label": "Is it a sprout?"
+        },
+        {
+          "to": "was-Christmas-tree",
+          "label": "Is it a daffodil?"
+        }
+      ],
+      "timeout": "was-Christmas-tree"
+    },
+    {
+      "id": "vegetable-xx-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "vegetable-1x-y"
+        },
+        {
+          "to": "vegetable-0x-n"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-1x-y",
+      "name": "Question 3",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "vegetable-1x-ask2",
+          "label": "Can you eat it?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "vegetable-0x-n",
+      "name": "Question 3",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "vegetable-0x-ask2",
+          "label": "Can you eat it?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "vegetable-xx-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "vegetable-x1-y"
+        },
+        {
+          "to": "vegetable-x0-n"
+        }
+      ]
+    },
+    {
+      "id": "vegetable-x1-y",
+      "name": "Question 3",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "vegetable-x1-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "vegetable-x0-n",
+      "name": "Question 3",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "vegetable-x0-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "pumpkin",
+      "name": "A pumpkin",
+      "text": "**A pumpkin.** Gourd job.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-pumpkin",
+      "name": "It was a pumpkin",
+      "text": "It was **a pumpkin**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "Christmas-tree",
+      "name": "A Christmas tree",
+      "text": "**A Christmas tree.** Merry Christmas.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-Christmas-tree",
+      "name": "It was a Christmas tree",
+      "text": "It was **a Christmas tree**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "sprout",
+      "name": "A sprout",
+      "text": "**A sprout.** Nobody's favourite.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-sprout",
+      "name": "It was a sprout",
+      "text": "It was **a sprout**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "daffodil",
+      "name": "A daffodil",
+      "text": "**A daffodil.** Da iawn.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-daffodil",
+      "name": "It was a daffodil",
+      "text": "It was **a daffodil**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "mineral",
+      "name": "Question 2",
+      "text": "Mineral.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "mineral-xx-ask1",
+          "label": "Bigger than a breadbox?"
+        },
+        {
+          "to": "mineral-xx-ask2",
+          "label": "Is it made of metal?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "mineral-1x-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "mineral-11-y"
+        },
+        {
+          "to": "mineral-10-n"
+        }
+      ]
+    },
+    {
+      "id": "mineral-11-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "anchor",
+          "label": "Is it an anchor?"
+        },
+        {
+          "to": "was-anchor",
+          "label": "Is it a standing stone?"
+        },
+        {
+          "to": "was-anchor",
+          "label": "Is it a coin?"
+        },
+        {
+          "to": "was-anchor",
+          "label": "Is it a diamond?"
+        }
+      ],
+      "timeout": "was-anchor"
+    },
+    {
+      "id": "mineral-10-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-standing-stone",
+          "label": "Is it an anchor?"
+        },
+        {
+          "to": "standing-stone",
+          "label": "Is it a standing stone?"
+        },
+        {
+          "to": "was-standing-stone",
+          "label": "Is it a coin?"
+        },
+        {
+          "to": "was-standing-stone",
+          "label": "Is it a diamond?"
+        }
+      ],
+      "timeout": "was-standing-stone"
+    },
+    {
+      "id": "mineral-0x-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "mineral-01-y"
+        },
+        {
+          "to": "mineral-00-n"
+        }
+      ]
+    },
+    {
+      "id": "mineral-01-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-coin",
+          "label": "Is it an anchor?"
+        },
+        {
+          "to": "was-coin",
+          "label": "Is it a standing stone?"
+        },
+        {
+          "to": "coin",
+          "label": "Is it a coin?"
+        },
+        {
+          "to": "was-coin",
+          "label": "Is it a diamond?"
+        }
+      ],
+      "timeout": "was-coin"
+    },
+    {
+      "id": "mineral-00-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-diamond",
+          "label": "Is it an anchor?"
+        },
+        {
+          "to": "was-diamond",
+          "label": "Is it a standing stone?"
+        },
+        {
+          "to": "was-diamond",
+          "label": "Is it a coin?"
+        },
+        {
+          "to": "diamond",
+          "label": "Is it a diamond?"
+        }
+      ],
+      "timeout": "was-diamond"
+    },
+    {
+      "id": "mineral-x1-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "mineral-11-y"
+        },
+        {
+          "to": "mineral-01-n"
+        }
+      ]
+    },
+    {
+      "id": "mineral-01-n",
+      "name": "Your guess",
+      "text": "No.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-coin",
+          "label": "Is it an anchor?"
+        },
+        {
+          "to": "was-coin",
+          "label": "Is it a standing stone?"
+        },
+        {
+          "to": "coin",
+          "label": "Is it a coin?"
+        },
+        {
+          "to": "was-coin",
+          "label": "Is it a diamond?"
+        }
+      ],
+      "timeout": "was-coin"
+    },
+    {
+      "id": "mineral-x0-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "mineral-10-y"
+        },
+        {
+          "to": "mineral-00-n"
+        }
+      ]
+    },
+    {
+      "id": "mineral-10-y",
+      "name": "Your guess",
+      "text": "Yes.",
+      "time": 6,
+      "choices": [
+        {
+          "to": "was-standing-stone",
+          "label": "Is it an anchor?"
+        },
+        {
+          "to": "standing-stone",
+          "label": "Is it a standing stone?"
+        },
+        {
+          "to": "was-standing-stone",
+          "label": "Is it a coin?"
+        },
+        {
+          "to": "was-standing-stone",
+          "label": "Is it a diamond?"
+        }
+      ],
+      "timeout": "was-standing-stone"
+    },
+    {
+      "id": "mineral-xx-ask1",
+      "luck": true,
+      "choices": [
+        {
+          "to": "mineral-1x-y"
+        },
+        {
+          "to": "mineral-0x-n"
+        }
+      ]
+    },
+    {
+      "id": "mineral-1x-y",
+      "name": "Question 3",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "mineral-1x-ask2",
+          "label": "Is it made of metal?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "mineral-0x-n",
+      "name": "Question 3",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "mineral-0x-ask2",
+          "label": "Is it made of metal?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "mineral-xx-ask2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "mineral-x1-y"
+        },
+        {
+          "to": "mineral-x0-n"
+        }
+      ]
+    },
+    {
+      "id": "mineral-x1-y",
+      "name": "Question 3",
+      "text": "Yes.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "mineral-x1-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "mineral-x0-n",
+      "name": "Question 3",
+      "text": "No.",
+      "time": 5,
+      "choices": [
+        {
+          "to": "mineral-x0-ask1",
+          "label": "Bigger than a breadbox?"
+        }
+      ],
+      "timeout": "never"
+    },
+    {
+      "id": "anchor",
+      "name": "An anchor",
+      "text": "**An anchor.** Rock solid. Well, iron solid.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-anchor",
+      "name": "It was an anchor",
+      "text": "It was **an anchor**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "standing-stone",
+      "name": "A standing stone",
+      "text": "**A standing stone.** Still standing. So are you.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-standing-stone",
+      "name": "It was a standing stone",
+      "text": "It was **a standing stone**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "coin",
+      "name": "A coin",
+      "text": "**A coin.** Heads you win.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-coin",
+      "name": "It was a coin",
+      "text": "It was **a coin**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    },
+    {
+      "id": "diamond",
+      "name": "A diamond",
+      "text": "**A diamond.** Brilliant.",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "was-diamond",
+      "name": "It was a diamond",
+      "text": "It was **a diamond**.",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    }
+  ]
+}
