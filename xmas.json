@@ -10,7 +10,7 @@
     {
       "id": "1",
       "name": "What day is it? ",
-      "text": "Is it Christmas? ",
+      "text": "Jason, is it Christmas? ",
       "time": 15,
       "size": 50,
       "choices": [
@@ -26,7 +26,7 @@
     {
       "id": "2a",
       "name": "Yes",
-      "text": "Happy Christmas",
+      "text": "Happy Christmas Jason!",
       "time": 5,
       "choices": [],
       "ending": "win"
@@ -37,7 +37,7 @@
       "text": "Better luck next time!",
       "time": 5,
       "choices": [],
-      "ending": "dead"
+      "ending": "win"
     },
     {
       "id": "2c",
