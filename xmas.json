@@ -1,0 +1,42 @@
+{
+  "format": "rapid-fiction",
+  "version": 1,
+  "title": "Christmas",
+  "speedUp": 0.04,
+  "minTime": 0.5,
+  "reincarnations": 100,
+  "start": "1",
+  "cards": [
+    {
+      "id": "1",
+      "name": "What day is it? ",
+      "text": "Is it Christmas? ",
+      "time": 15,
+      "size": 50,
+      "choices": [
+        {
+          "to": "2a"
+        },
+        {
+          "to": "2b"
+        }
+      ]
+    },
+    {
+      "id": "2a",
+      "name": "Yes",
+      "text": "Happy Christmas",
+      "time": 5,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "2b",
+      "name": "No",
+      "text": "Better luck next time!",
+      "time": 5,
+      "choices": [],
+      "ending": "dead"
+    }
+  ]
+}

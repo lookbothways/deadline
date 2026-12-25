@@ -1,0 +1,55 @@
+{
+  "format": "rapid-fiction",
+  "version": 1,
+  "newCard": {
+    "time": 3,
+    "pause": false
+  },
+  "title": "",
+  "speedUp": 0.04,
+  "minTime": 0.5,
+  "reincarnations": 100,
+  "start": "1",
+  "cards": [
+    {
+      "id": "1",
+      "name": "",
+      "text": "FEELING LUCKY?",
+      "time": 3,
+      "choices": [
+        {
+          "to": "2",
+          "label": "Yes / no"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "luck": true,
+      "choices": [
+        {
+          "to": "3a"
+        },
+        {
+          "to": "3b"
+        }
+      ]
+    },
+    {
+      "id": "3a",
+      "name": "yes",
+      "text": "",
+      "time": 3,
+      "choices": [],
+      "ending": "win"
+    },
+    {
+      "id": "3b",
+      "name": "no",
+      "text": "",
+      "time": 3,
+      "choices": [],
+      "ending": "dead"
+    }
+  ]
+}
